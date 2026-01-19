@@ -6,7 +6,6 @@ import {
   TransactionId,
 } from "@hashgraph/sdk";
 import type { AssetInfo, TransactionIntent } from "@ledgerhq/coin-framework/api/types";
-import { findCryptoCurrencyById } from "@ledgerhq/cryptoassets/currencies";
 import { getFiatCurrencyByTicker } from "@ledgerhq/cryptoassets/fiats";
 import { InvalidAddress } from "@ledgerhq/errors";
 import cvsApi from "@ledgerhq/live-countervalues/api/index";
@@ -309,7 +308,10 @@ export const checkAccountTokenAssociationStatus = makeLRUCache(
     }
 
     const addressWithoutChecksum = parsingResult.accountId;
-    const mirrorAccount = await apiClient.getAccount(addressWithoutChecksum);
+    const mirrorAccount = await apiClient.getAccount({
+      currency: token.parentCurrency,
+      address: addressWithoutChecksum,
+    });
 
     // auto association is enabled
     if (mirrorAccount.max_automatic_token_associations === -1) {
@@ -424,9 +426,18 @@ export const formatTransactionId = (transactionId: TransactionId): string => {
  * @param accountId - Hedera account ID in the format `shard.realm.num`
  * @returns EVM address (`0x...`) or null if fetch fails
  */
-export const toEVMAddress = async (accountId: string): Promise<string | null> => {
+export const toEVMAddress = async ({
+  currency,
+  accountId,
+}: {
+  currency: CryptoCurrency;
+  accountId: string;
+}): Promise<string | null> => {
   try {
-    const account = await apiClient.getAccount(accountId);
+    const account = await apiClient.getAccount({
+      currency,
+      address: accountId,
+    });
 
     return account.evm_address;
   } catch {
@@ -572,10 +583,12 @@ export const calculateAPY = (rewardRateStart: number): number => {
  * @returns The net balance change as BigInt (sum of all transfers to/from the account)
  */
 export const calculateUncommittedBalanceChange = async ({
+  currency,
   address,
   startTimestamp,
   endTimestamp,
 }: {
+  currency: CryptoCurrency;
   address: string;
   startTimestamp: string;
   endTimestamp: string;
@@ -585,6 +598,7 @@ export const calculateUncommittedBalanceChange = async ({
   }
 
   const uncommittedTransactions = await apiClient.getTransactionsByTimestampRange({
+    currency,
     address,
     startTimestamp: `gt:${startTimestamp}`,
     endTimestamp: `lte:${endTimestamp}`,
@@ -625,13 +639,18 @@ export const calculateUncommittedBalanceChange = async ({
  *
  * Batching would complicate code for minimal gain given low staking op frequency.
  */
-export const analyzeStakingOperation = async (
-  address: string,
-  mirrorTx: HederaMirrorTransaction,
-): Promise<StakingAnalysis | null> => {
+export const analyzeStakingOperation = async ({
+  currency,
+  address,
+  mirrorTx,
+}: {
+  currency: CryptoCurrency;
+  address: string;
+  mirrorTx: HederaMirrorTransaction;
+}): Promise<StakingAnalysis | null> => {
   const [accountBefore, accountAfter] = await Promise.all([
-    apiClient.getAccount(address, `lt:${mirrorTx.consensus_timestamp}`),
-    apiClient.getAccount(address, `eq:${mirrorTx.consensus_timestamp}`),
+    apiClient.getAccount({ currency, address, timestamp: `lt:${mirrorTx.consensus_timestamp}` }),
+    apiClient.getAccount({ currency, address, timestamp: `eq:${mirrorTx.consensus_timestamp}` }),
   ]);
 
   let operationType: OperationType | null = null;
@@ -661,6 +680,7 @@ export const analyzeStakingOperation = async (
 
   // calculate uncommitted balance changes between the last snapshot and the staking tx
   const uncommittedBalanceChange = await calculateUncommittedBalanceChange({
+    currency,
     address,
     startTimestamp: accountAfter.balance.timestamp,
     endTimestamp: mirrorTx.consensus_timestamp,

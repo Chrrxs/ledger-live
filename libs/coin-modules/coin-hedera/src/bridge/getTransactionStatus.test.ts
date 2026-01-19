@@ -26,6 +26,7 @@ import { HEDERA_MAX_MEMO_SIZE } from "../logic/validateMemo";
 import { rpcClient } from "../network/rpc";
 import * as preloadData from "../preload-data";
 import { getMockedAccount, getMockedTokenAccount } from "../test/fixtures/account.fixture";
+import { mockCoinConfig } from "../test/fixtures/config.fixture";
 import {
   getMockedERC20TokenCurrency,
   getMockedHTSTokenCurrency,

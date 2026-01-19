@@ -182,6 +182,7 @@ async function handleERC20TokenTransaction(
   const [calculatedAmount, estimatedFees] = await Promise.all([
     calculateAmount({ transaction, account }),
     estimateFees({
+      currency: account.currency,
       operationType: HEDERA_OPERATION_TYPES.ContractCall,
       txIntent: {
         intentType: "transaction",

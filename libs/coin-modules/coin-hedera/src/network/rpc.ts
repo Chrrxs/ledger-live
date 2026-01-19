@@ -1,5 +1,7 @@
 import type { Transaction as HederaTransaction, TransactionResponse } from "@hashgraph/sdk";
 import { Client } from "@hashgraph/sdk";
+import type { CryptoCurrency } from "@ledgerhq/types-cryptoassets";
+import hederaCoinConfig from "../config";
 
 let _hederaClientPromise: Promise<Client> | null = null;
 

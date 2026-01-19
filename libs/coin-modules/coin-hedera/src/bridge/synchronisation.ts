@@ -292,17 +292,15 @@ export const getAccountShape: GetAccountShape<HederaAccount> = async (
 };
 
 export const buildIterateResult: IterateResultBuilder = async ({ result: rootResult }) => {
-  const mirrorAccounts = await apiClient.getAccountsForPublicKey(rootResult.publicKey);
-  const addresses = mirrorAccounts.map(a => a.account);
-
   return async ({ currency, derivationMode, index }) => {
-    const derivationScheme = getDerivationScheme({
-      derivationMode,
+    const mirrorAccounts = await apiClient.getAccountsForPublicKey({
       currency,
+      publicKey: rootResult.publicKey,
     });
-    const freshAddressPath = runDerivationScheme(derivationScheme, currency, {
-      account: index,
-    });
+
+    const addresses = mirrorAccounts.map(a => a.account);
+    const derivationScheme = getDerivationScheme({ derivationMode, currency });
+    const freshAddressPath = runDerivationScheme(derivationScheme, currency, { account: index });
 
     return addresses[index]
       ? ({

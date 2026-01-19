@@ -6,6 +6,7 @@ import Transport from "@ledgerhq/hw-transport";
 import Hedera from "@ledgerhq/hw-app-hedera";
 import type { HederaCoinConfig } from "@ledgerhq/coin-hedera/config";
 import hederaResolver from "@ledgerhq/coin-hedera/signer/index";
+import type { HederaCoinConfig } from "@ledgerhq/coin-hedera/config";
 import type {
   TransactionStatus,
   Transaction,

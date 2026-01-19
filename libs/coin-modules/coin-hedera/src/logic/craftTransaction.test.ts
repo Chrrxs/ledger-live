@@ -14,6 +14,12 @@ import { serializeTransaction, toEVMAddress } from "./utils";
 jest.mock("./utils");
 
 describe("craftTransaction", () => {
+  const mockCurrency = getMockedCurrency();
+
+  beforeAll(() => {
+    coinConfig.setCoinConfig(mockCoinConfig);
+  });
+
   beforeEach(() => {
     jest.clearAllMocks();
     (serializeTransaction as jest.Mock).mockReturnValue("serialized-transaction");
@@ -40,7 +46,11 @@ describe("craftTransaction", () => {
       },
     } satisfies TransactionIntent<HederaMemo>;
 
-    const result = await craftTransaction(txIntent);
+    const result = await craftTransaction({
+      currency: mockCurrency,
+      txIntent,
+      customFees: undefined,
+    });
 
     expect(result.tx).toBeInstanceOf(sdk.TransferTransaction);
     invariant(result.tx instanceof sdk.TransferTransaction, "TransferTransaction type guard");
@@ -77,7 +87,11 @@ describe("craftTransaction", () => {
       },
     } satisfies TransactionIntent<HederaMemo>;
 
-    const result = await craftTransaction(txIntent);
+    const result = await craftTransaction({
+      currency: mockCurrency,
+      txIntent,
+      customFees: undefined,
+    });
 
     expect(result.tx).toBeInstanceOf(sdk.TransferTransaction);
     invariant(result.tx instanceof sdk.TransferTransaction, "TransferTransaction type guard");
@@ -120,7 +134,11 @@ describe("craftTransaction", () => {
       },
     } satisfies TransactionIntent<HederaMemo, HederaTxData>;
 
-    const result = await craftTransaction(txIntent);
+    const result = await craftTransaction({
+      currency: mockCurrency,
+      txIntent,
+      customFees: undefined,
+    });
 
     expect(result.tx).toBeInstanceOf(sdk.ContractExecuteTransaction);
     invariant(
@@ -158,7 +176,11 @@ describe("craftTransaction", () => {
       },
     } satisfies TransactionIntent<HederaMemo>;
 
-    const result = await craftTransaction(txIntent);
+    const result = await craftTransaction({
+      currency: mockCurrency,
+      txIntent,
+      customFees: undefined,
+    });
 
     expect(result.tx).toBeInstanceOf(sdk.TokenAssociateTransaction);
     invariant(
@@ -181,8 +203,9 @@ describe("craftTransaction", () => {
       value: BigInt(50000),
     };
 
-    const result = await craftTransaction(
-      {
+    const result = await craftTransaction({
+      currency: mockCurrency,
+      txIntent: {
         intentType: "transaction",
         type: HEDERA_TRANSACTION_MODES.Send,
         amount: BigInt(1000000),
@@ -198,7 +221,7 @@ describe("craftTransaction", () => {
         },
       },
       customFees,
-    );
+    });
 
     expect(result.tx).toBeInstanceOf(sdk.TransferTransaction);
     invariant(result.tx instanceof sdk.TransferTransaction, "TransferTransaction type guard");
@@ -222,7 +245,9 @@ describe("craftTransaction", () => {
       },
     } satisfies TransactionIntent<HederaMemo>;
 
-    await expect(craftTransaction(txIntent)).rejects.toThrow();
+    await expect(
+      craftTransaction({ currency: mockCurrency, txIntent, customFees: undefined }),
+    ).rejects.toThrow();
   });
 
   it("should throw error when token associate transaction has missing assetReference", async () => {
@@ -242,7 +267,9 @@ describe("craftTransaction", () => {
       },
     } satisfies TransactionIntent<HederaMemo>;
 
-    await expect(craftTransaction(txIntent)).rejects.toThrow();
+    await expect(
+      craftTransaction({ currency: mockCurrency, txIntent, customFees: undefined }),
+    ).rejects.toThrow();
   });
 
   it("should throw error when token transfer transaction has missing assetReference", async () => {
@@ -262,6 +289,8 @@ describe("craftTransaction", () => {
       },
     } satisfies TransactionIntent<HederaMemo>;
 
-    await expect(craftTransaction(txIntent)).rejects.toThrow();
+    await expect(
+      craftTransaction({ currency: mockCurrency, txIntent, customFees: undefined }),
+    ).rejects.toThrow();
   });
 });

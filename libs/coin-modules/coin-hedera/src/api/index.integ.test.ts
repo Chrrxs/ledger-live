@@ -128,10 +128,8 @@ describe("createApi", () => {
         "ContractExecuteTransaction type guard",
       );
 
-      const recipientEvmAddress = await toEVMAddress(MAINNET_TEST_ACCOUNTS.withTokens.accountId);
-      invariant(recipientEvmAddress, "hedera: missing recipient EVM address");
       const expectedFunctionParameters = new ContractFunctionParameters()
-        .addAddress(recipientEvmAddress)
+        .addAddress(MAINNET_TEST_ACCOUNTS.withTokens.evmAddress)
         .addUint256(1);
 
       expect(rawTx.gas).toEqual(Long.fromNumber(100));

@@ -4,6 +4,7 @@ import type {
   BlockOperation,
   BlockTransaction,
 } from "@ledgerhq/coin-framework/api/types";
+import type { CryptoCurrency } from "@ledgerhq/types-cryptoassets";
 import { FINALITY_MS, HEDERA_TRANSACTION_NAMES } from "../constants";
 import { apiClient } from "../network/api";
 import type {
@@ -64,7 +65,13 @@ function createStakingRewardOperations(tx: HederaMirrorTransaction): BlockOperat
   }));
 }
 
-export async function getBlock(height: number): Promise<Block> {
+export async function getBlock({
+  currency,
+  height,
+}: {
+  currency: CryptoCurrency;
+  height: number;
+}): Promise<Block> {
   const { start, end } = getDateRangeFromBlockHeight(height);
 
   // block data should be immutable: do not allow querying blocks on non-finalized time range

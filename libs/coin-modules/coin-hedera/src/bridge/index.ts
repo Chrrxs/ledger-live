@@ -13,6 +13,7 @@ import { getPreloadStrategy, hydrate, preload } from "../preload";
 import resolver from "../signer/index";
 import type { Transaction, TransactionStatus, HederaSigner, HederaAccount } from "../types";
 import { broadcast } from "./broadcast";
+import hederaCoinConfig, { type HederaCoinConfig } from "../config";
 import { createTransaction } from "./createTransaction";
 import { estimateMaxSpendable } from "./estimateMaxSpendable";
 import { getTransactionStatus } from "./getTransactionStatus";

@@ -23,6 +23,7 @@ import { hasSpecificIntentData, serializeTransaction, toEVMAddress } from "./uti
 
 interface BuilderOperator {
   accountId: string;
+  currency: CryptoCurrency;
 }
 
 interface BuilderCommonTransactionFields {
@@ -199,11 +200,16 @@ async function buildUnsignedUpdateAccountTransaction({
   return tx.freezeWith(await rpcClient.getInstance());
 }
 
-export async function craftTransaction(
-  txIntent: TransactionIntent<HederaMemo, HederaTxData>,
-  customFees?: FeeEstimation,
-) {
-  const account = { accountId: txIntent.sender };
+export async function craftTransaction({
+  currency,
+  txIntent,
+  customFees,
+}: {
+  currency: CryptoCurrency;
+  txIntent: TransactionIntent<HederaMemo, HederaTxData>;
+  customFees: FeeEstimation | undefined;
+}) {
+  const account = { accountId: txIntent.sender, currency };
   const maxFee = customFees ? new BigNumber(customFees.value.toString()) : undefined;
 
   let tx;

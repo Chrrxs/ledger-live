@@ -3,7 +3,7 @@ import { getEnv } from "@ledgerhq/live-env";
 import BigNumber from "bignumber.js";
 import { SUPPORTED_ERC20_TOKENS } from "../constants";
 import { getMockedAccount } from "../test/fixtures/account.fixture";
-import { getMockedERC20TokenCurrency } from "../test/fixtures/currency.fixture";
+import { getMockedCurrency, getMockedERC20TokenCurrency } from "../test/fixtures/currency.fixture";
 import {
   getMockedERC20TokenBalance,
   getMockedERC20TokenTransfer,
@@ -31,6 +31,8 @@ jest.mock("./api");
 jest.mock("./hgraph");
 
 describe("network utils", () => {
+  const mockCurrency = getMockedCurrency();
+
   beforeEach(() => {
     jest.clearAllMocks();
   });
@@ -281,6 +283,7 @@ describe("network utils", () => {
 
       expect(hgraphClient.getERC20Balances).toHaveBeenCalledTimes(1);
       expect(hgraphClient.getERC20Balances).toHaveBeenCalledWith({
+        currency: mockCurrency,
         address: mockAccount.freshAddress,
       });
       expect(res).toEqual([
@@ -476,7 +479,10 @@ describe("network utils", () => {
     });
 
     it("should enrich supported ERC20 transfers with contract call result and mirror transaction", async () => {
-      const result = await enrichERC20Transfers([mockERC20Transfer]);
+      const result = await enrichERC20Transfers({
+        currency: mockCurrency,
+        erc20Transfers: [mockERC20Transfer],
+      });
 
       expect(result).toEqual([
         {
@@ -510,7 +516,10 @@ describe("network utils", () => {
     it("should skip transfers where mirror transaction is not found", async () => {
       (apiClient.findTransactionByContractCallV2 as jest.Mock).mockResolvedValue(null);
 
-      const result = await enrichERC20Transfers([mockERC20Transfer]);
+      const result = await enrichERC20Transfers({
+        currency: mockCurrency,
+        erc20Transfers: [mockERC20Transfer],
+      });
 
       expect(result).toEqual([]);
     });
@@ -534,7 +543,10 @@ describe("network utils", () => {
         consensus_timestamp: 1768092990 * 10 ** 9,
       };
 
-      await enrichERC20Transfers([transferWithTimestamp]);
+      await enrichERC20Transfers({
+        currency: mockCurrency,
+        erc20Transfers: [transferWithTimestamp],
+      });
 
       expect(apiClient.findTransactionByContractCallV2).toHaveBeenCalledTimes(1);
       expect(apiClient.findTransactionByContractCallV2).toHaveBeenCalledWith({
@@ -544,7 +556,10 @@ describe("network utils", () => {
     });
 
     it("should handle empty array", async () => {
-      const result = await enrichERC20Transfers([]);
+      const result = await enrichERC20Transfers({
+        currency: mockCurrency,
+        erc20Transfers: [],
+      });
 
       expect(result).toEqual([]);
       expect(apiClient.getContractCallResult).not.toHaveBeenCalled();

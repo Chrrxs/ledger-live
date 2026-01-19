@@ -1,5 +1,10 @@
 import { Client, Transaction, TransactionResponse } from "@hashgraph/sdk";
+import coinConfig from "../config";
 import { rpcClient } from "./rpc";
+import { mockCoinConfig } from "../test/fixtures/config.fixture";
+import { getMockedCurrency } from "../test/fixtures/currency.fixture";
+
+const mockCurrency = getMockedCurrency();
 
 const mockClient = {
   close: jest.fn(),

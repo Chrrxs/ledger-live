@@ -44,25 +44,29 @@ import {
 } from "../logic/utils";
 import { apiClient } from "../network/api";
 import { getERC20BalancesForAccountV2 } from "../network/utils";
-import type { EstimateFeesParams, HederaMemo, HederaOperationExtra } from "../types";
+import type { EstimateFeesParams, HederaMemo, HederaOperationExtra, HederaTxData } from "../types";
 
 export function createApi(
   config: HederaConfig,
   currencyId: string,
-): AlpacaApi<HederaMemo> & BridgeApi {
+): AlpacaApi<HederaMemo, HederaTxData> & BridgeApi {
   coinConfig.setCoinConfig(() => ({ ...config, status: { type: "active" } }));
   const currency = getCryptoCurrencyById(currencyId);
 
   return {
     broadcast: async tx => {
-      const response = await logicBroadcast(tx);
+      const response = await logicBroadcast({ currency, txWithSignature: tx });
 
       return Buffer.from(response.transactionHash).toString("base64");
     },
     combine,
     craftTransaction: async (txIntent, customFees) => {
       invariant(!txIntent.useAllAmount, "useAllAmount is not supported");
-      const { serializedTx } = await craftTransaction(txIntent, customFees);
+      const { serializedTx } = await craftTransaction({
+        currency,
+        txIntent,
+        customFees,
+      });
 
       return {
         transaction: serializedTx,
@@ -81,7 +85,7 @@ export function createApi(
       const operationType = mapIntentToSDKOperation(txIntent);
 
       if (operationType === HEDERA_OPERATION_TYPES.ContractCall) {
-        estimateFeesParams = { operationType, txIntent };
+        estimateFeesParams = { currency, operationType, txIntent };
       } else {
         estimateFeesParams = { currency, operationType };
       }
@@ -234,9 +238,9 @@ export function createApi(
     },
     getTokenFromAsset: asset => getTokenFromAsset(currency, asset),
     getAssetFromToken,
-    getValidators: cursor => getValidators(cursor),
-    getStakes: async address => getStakes(address),
-    getRewards: async (address, cursor) => getRewards(address, cursor),
+    getValidators: cursor => getValidators({ currency, cursor }),
+    getStakes: async address => getStakes({ currency, address }),
+    getRewards: async (address, cursor) => getRewards({ currency, address, cursor }),
     validateIntent: async (
       _transactionIntent,
       _balances,

@@ -1,8 +1,13 @@
 import buildCoinConfig, { type CurrencyConfig } from "@ledgerhq/coin-framework/config";
 
-export type HederaConfig = {
+export interface HederaConfig {
   useHgraphForErc20: boolean;
-};
+  networkType: "mainnet" | "testnet";
+  apiUrls: {
+    mirrorNode: string;
+    hgraph: string;
+  };
+}
 
 export type HederaCoinConfig = CurrencyConfig & HederaConfig;
 

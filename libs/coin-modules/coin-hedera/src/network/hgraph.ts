@@ -29,7 +29,7 @@ const throwOnGraphQLErrors: <T>(
 
 async function getLatestIndexedConsensusTimestamp(): Promise<BigNumber> {
   const res = await network<HgraphLatestIndexedConsensusTimestampResponse>({
-    url: getEnv("API_HEDERA_HGRAPH"),
+    url: getApiUrl(currency),
     method: "POST",
     data: {
       query: `
@@ -53,9 +53,15 @@ async function getLatestIndexedConsensusTimestamp(): Promise<BigNumber> {
   return new BigNumber(lastTransactionTimestamp);
 }
 
-async function getERC20Balances({ address }: { address: string }): Promise<ERC20TokenAccount[]> {
+async function getERC20Balances({
+  currency,
+  address,
+}: {
+  currency: CryptoCurrency;
+  address: string;
+}): Promise<ERC20TokenAccount[]> {
   const res = await network<HgraphErcTokenAccountResponse>({
-    url: getEnv("API_HEDERA_HGRAPH"),
+    url: getApiUrl(currency),
     method: "POST",
     data: {
       query: `
@@ -84,6 +90,7 @@ async function getERC20Balances({ address }: { address: string }): Promise<ERC20
 }
 
 async function getERC20Transfers({
+  currency,
   address,
   tokenEvmAddresses,
   timestamp,
@@ -91,6 +98,7 @@ async function getERC20Transfers({
   order = "desc",
   fetchAllPages,
 }: {
+  currency: CryptoCurrency;
   address: string;
   tokenEvmAddresses: string[];
   fetchAllPages: boolean;
@@ -109,7 +117,7 @@ async function getERC20Transfers({
 
   while (hasMorePages) {
     const res = await network<HgraphErcTokenTransferResponse>({
-      url: getEnv("API_HEDERA_HGRAPH"),
+      url: getApiUrl(currency),
       method: "POST",
       data: {
         query: `
@@ -182,11 +190,13 @@ async function getERC20Transfers({
 }
 
 async function getERC20TransfersByTimestampRange({
+  currency,
   startTimestamp,
   endTimestamp,
   order = "desc",
   limit = 100,
 }: {
+  currency: CryptoCurrency;
   startTimestamp: string;
   endTimestamp: string;
   order?: "asc" | "desc";
@@ -200,7 +210,7 @@ async function getERC20TransfersByTimestampRange({
 
   while (hasMorePages) {
     const res: LiveNetworkResponse<HgraphErcTokenTransferResponse> = await network({
-      url: getEnv("API_HEDERA_HGRAPH"),
+      url: getApiUrl(currency),
       method: "POST",
       data: {
         query: `
