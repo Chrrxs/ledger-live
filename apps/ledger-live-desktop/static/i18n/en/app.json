@@ -1336,6 +1336,12 @@
       "link": "See what's next",
       "dismiss": "Maybe later"
     },
+    "dialog": {
+      "title": "Finish setting up",
+      "subtitle": "Unlock your wallet potential",
+      "skipForNow": "Skip for now",
+      "gotIt": "Got it"
+    },
     "actions": {
       "deviceOnboarded": {
         "titleCompleted": "Setup your Ledger device"
@@ -4619,6 +4625,11 @@
             "cta": "Apply"
           }
         }
+      },
+      "finishOnboardingDialog": {
+        "title": "Finish Onboarding Dialog Tester",
+        "description": "Open the Finish Onboarding dialog for a specific device",
+        "button": "Open dialog"
       },
       "modularDrawerDevTool": {
         "title": "Modular Drawer Dev Tool",

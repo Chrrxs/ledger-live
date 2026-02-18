@@ -249,6 +249,9 @@ apps/ledger-live-desktop/src/reducers/dynamicContent.ts                         
 apps/ledger-live-desktop/src/renderer/components/ContentCards/                                 @ledgerhq/engagement
 apps/ledger-live-mobile/src/mvvm/features/WalletV4Tour/                                        @ledgerhq/engagement
 apps/ledger-live-desktop/src/mvvm/features/WalletV4Tour/                                       @ledgerhq/engagement
+apps/ledger-live-desktop/src/mvvm/features/FinishOnboardingWidget/                             @ledgerhq/engagement
+apps/ledger-live-desktop/src/renderer/screens/settings/sections/Developer/FinishOnboardingDialogTester.tsx @ledgerhq/engagement
+libs/ledger-live-common/src/postOnboarding/                                                    @ledgerhq/engagement
 
 # UI tests
 apps/ledger-live-desktop/tests/                                             @ledgerhq/wallet-xp

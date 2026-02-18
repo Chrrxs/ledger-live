@@ -19,6 +19,7 @@ import ExchangeDeveloperMode from "./ExchangeDeveloperMode";
 import ExchangeTestPartnerMode from "./ExchangeTestPartnerMode";
 import LottieTester from "./LottieTester";
 import PostOnboardingHubTester from "./PostOnboardingHubTester";
+import FinishOnboardingDialogTester from "./FinishOnboardingDialogTester";
 import AllowDebugReactQueryToggle from "./AllowDebugReactQueryToggle";
 import { FeatureToggle } from "@ledgerhq/live-common/featureFlags/index";
 import WalletSyncTester from "./WalletSync/WalletSyncTester";
@@ -123,6 +124,7 @@ const Default = () => {
       </Row>
       <LottieTester />
       <PostOnboardingHubTester />
+      <FinishOnboardingDialogTester />
       <ExchangeDeveloperMode />
       <ExchangeTestPartnerMode />
       <FeatureToggle featureId="lldWalletSync">
