@@ -24,6 +24,7 @@ export default class SwapPage {
   historyButton = "navigation-header-swap-history";
   swapStatus = "swap-status";
   exportOperationsButton = "export-swap-operations-link";
+  swapHistoryFeedbackLink = "swap-history-feedback-link";
 
   operationDetails = {
     fromAccount: "swap-operation-details-fromAccount",
@@ -57,12 +58,22 @@ export default class SwapPage {
 
   @Step("Expect swap page")
   async expectSwapPage() {
-    const tab = this.swapFormTab();
-    await detoxExpect(tab).toBeVisible();
+    if (await IsIdVisible("swap-form-tab", 1000)) {
+      await detoxExpect(this.swapFormTab()).toBeVisible();
+      return;
+    }
+
+    // Wallet 4.0 swap screen does not expose `swap-form-tab`; rely on shared webview readiness.
+    await detoxExpect(getElementById(app.common.walletApiWebview)).toBeVisible();
   }
 
   @Step("Go to swap history")
   async goToSwapHistory() {
+    if (await IsIdVisible("topbar-swap-history", 1000)) {
+      await tapById("topbar-swap-history");
+      return;
+    }
+
     await tapById(this.historyButton);
   }
 
@@ -127,6 +138,14 @@ export default class SwapPage {
     const filePath = path.resolve(__dirname, "../../artifacts/ledgerwallet-swap-history.csv");
     const fileExists = await FileUtils.waitForFileToExist(filePath, 5000);
     jestExpect(fileExists).toBeTruthy();
+  }
+
+  @Step("Check swap history feedback form URL")
+  async checkSwapHistoryFeedbackFormUrl(expectedUrl: string) {
+    await scrollToId(this.swapHistoryFeedbackLink);
+    await detoxExpect(getElementById(this.swapHistoryFeedbackLink)).toBeVisible();
+    const feedbackLinkAttributes = await getAttributesOfElement(this.swapHistoryFeedbackLink);
+    jestExpect(feedbackLinkAttributes.label).toContain(expectedUrl);
   }
 
   @Step("Check contents of exported operations file")

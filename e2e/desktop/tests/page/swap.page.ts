@@ -40,6 +40,7 @@ export class SwapPage extends WebViewAppPage {
   private insufficientFundsBuyButton = "insufficient-funds-buy-button";
   private insufficientFundsWarning = "insufficient-funds-warning";
   private executeButtonDisabled = "execute-button-disabled";
+  private shareYourFeedbackLink = "share-your-feedback-link";
 
   // Exchange Drawer Components
   readonly swapId = this.page.getByTestId("swap-id");
@@ -445,16 +446,27 @@ export class SwapPage extends WebViewAppPage {
     expect(errorSpan).toMatch(message);
   }
 
-  @step("Verify swap CTA banner displayed")
-  async checkCtaBanner(electronApp: ElectronApplication) {
+  @step("Check insufficient funds warning banner is visible")
+  async checkInsufficientFundsBannerVisible(electronApp: ElectronApplication) {
     const [, webview] = electronApp.windows();
-    await expect(webview.getByTestId(`insufficient-funds-warning`)).toBeVisible();
+    await expect(webview.getByTestId(this.insufficientFundsWarning)).toBeVisible();
   }
 
   @step("verify quotes are displayed")
   async checkQuotes(electronApp: ElectronApplication) {
     const [, webview] = electronApp.windows();
     await expect(webview.getByTestId(this.numberOfQuotes)).toBeVisible();
+  }
+
+  @step("Check share your feedback footer link URL")
+  async expectFooterShareYourFeedbackLinkHref(
+    electronApp: ElectronApplication,
+    expectedHref: string,
+  ) {
+    const [, webview] = electronApp.windows();
+    const shareYourFeedbackLink = webview.getByTestId(this.shareYourFeedbackLink);
+    await expect(shareYourFeedbackLink).toBeVisible();
+    await expect(shareYourFeedbackLink).toHaveAttribute("href", expectedHref);
   }
 
   @step("Go and wait for Swap app to be ready")

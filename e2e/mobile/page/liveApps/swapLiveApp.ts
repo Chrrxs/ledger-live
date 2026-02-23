@@ -147,6 +147,12 @@ export default class SwapLiveAppPage {
     await waitForElement(app.send.summaryRecipient());
   }
 
+  @Step("Check elements presence on multi-step swap approval step")
+  async checkElementsPresenceOnMultiStepSwapApproval() {
+    await waitWebElementByTestId(this.executeSwapButtonStepApproval);
+    await detoxExpect(getWebElementByTestId(this.executeSwapButtonStepApproval)).toExist();
+  }
+
   @Step("Get minimum amount for swap")
   async getMinimumAmount(fromAccount: Account, toAccount: Account, providersWhitelist?: string[]) {
     return (
@@ -334,5 +340,11 @@ export default class SwapLiveAppPage {
       await waitForElement(summaryContinueButton);
       await tapByElement(summaryContinueButton);
     }
+  }
+
+  @Step("Verify live app title contains $0")
+  async verifyLiveAppTitle(expectedText: string) {
+    const liveAppTitle = await getTextOfElement("live-app-title");
+    jestExpect(liveAppTitle.toLowerCase()).toContain(expectedText.toLowerCase());
   }
 }

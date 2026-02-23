@@ -1,14 +1,80 @@
 import { Account } from "@ledgerhq/live-common/e2e/enum/Account";
-import { waitSwapReady } from "../../../bridge/server";
+import { swapSetup, waitSwapReady } from "../../../bridge/server";
 import { SwapType } from "@ledgerhq/live-common/e2e/models/Swap";
 import { performSwapUntilQuoteSelectionStep } from "../../../utils/swapUtils";
 import { AppInfos } from "@ledgerhq/live-common/e2e/enum/AppInfos";
 import { Provider } from "@ledgerhq/live-common/e2e/enum/Provider";
 import { setEnv } from "@ledgerhq/live-env";
-import { beforeAllFunctionSwap, liveDataCommand, liveDataWithAddressCommand } from "../swap.setup";
+import { ABTestingVariants } from "@ledgerhq/types-live";
+import { ApplicationOptions } from "page";
+import { beforeAllFunctionSwap } from "../swap.setup";
 import { isWallet40 } from "../../../helpers/commonHelpers";
+import { allure } from "jest-allure2-reporter/api";
 
 setEnv("DISABLE_TRANSACTION_BROADCAST", true);
+
+const liveDataCommand = (currencyApp: { name: string }, index: number) => (userdataPath?: string) =>
+  CLI.liveData({
+    currency: currencyApp.name,
+    index,
+    add: true,
+    appjson: userdataPath,
+  });
+
+const liveDataWithAddressCommand = (account: Account) => async (userdataPath?: string) => {
+  await CLI.liveData({
+    currency: account.currency.speculosApp.name,
+    index: account.index,
+    add: true,
+    appjson: userdataPath,
+  });
+
+  const { address } = await CLI.getAddress({
+    currency: account.currency.speculosApp.name,
+    path: account.accountPath,
+    derivationMode: account.derivationMode,
+  });
+
+  account.address = address;
+  if (account.parentAccount) {
+    account.parentAccount.address = address;
+  }
+
+  return address;
+};
+
+const swapHistoryFeedbackFormUrl =
+  "https://form.typeform.com/to/FIHc3fk2?typeform-source=ledger.typeform.com#source=mobile";
+
+async function beforeAllFunction(options: ApplicationOptions) {
+  await app.init({
+    userdata: options.userdata,
+    speculosApp: options.speculosApp,
+    featureFlags: {
+      ptxSwapLiveAppMobile: {
+        enabled: true,
+        params: {
+          manifest_id:
+            process.env.PRODUCTION === "true" ? "swap-live-app-aws" : "swap-live-app-stg-aws",
+        },
+      },
+      llmAnalyticsOptInPrompt: {
+        enabled: true,
+        params: {
+          variant: ABTestingVariants.variantA,
+          entryPoints: [],
+        },
+      },
+    },
+    cliCommands: options.cliCommands,
+    cliCommandsOnApp: options.cliCommandsOnApp,
+  });
+  await app.portfolio.waitForPortfolioPageToLoad();
+  const readyPromise = waitSwapReady();
+  await app.swap.openViaDeeplink();
+  await swapSetup();
+  await readyPromise;
+}
 
 export function runSwapWithoutAccountTest(
   asset1: Account,
@@ -325,6 +391,24 @@ export function runExportSwapHistoryOperationsTest(
   });
 }
 
+export function runSwapHistoryFeedbackTest(tmsLinks: string[], tags: string[]) {
+  describe("Swap history", () => {
+    beforeAll(async () => {
+      await beforeAllFunction({
+        userdata: "swap-history",
+        speculosApp: AppInfos.EXCHANGE,
+      });
+    });
+
+    tmsLinks.forEach(tmsLink => $TmsLink(tmsLink));
+    tags.forEach(tag => $Tag(tag));
+    it("Check feedback form URL from swap history", async () => {
+      await app.swap.goToSwapHistory();
+      await app.swap.checkSwapHistoryFeedbackFormUrl(swapHistoryFeedbackFormUrl);
+    });
+  });
+}
+
 export function runSwapWithSendMaxTest(
   fromAccount: Account,
   toAccount: Account,
@@ -426,6 +510,98 @@ export function runSwapSwitchSendAndReceiveCurrenciesTest(
       await app.swapLiveApp.switchYouSendAndYouReceive();
       await app.swapLiveApp.checkAssetFrom(swap.accountToCredit.currency.ticker, "");
       await app.swapLiveApp.checkAssetTo(swap.accountToDebit.currency.ticker, "-");
+    });
+  });
+}
+
+export function runSwapCheckProvider(
+  fromAccount: Account,
+  toAccount: Account,
+  provider: Provider,
+  tmsLinks: string[],
+  tags: string[],
+) {
+  describe("Swap - Provider redirection", () => {
+    beforeAll(async () => {
+      await app.speculos.setExchangeDependencies(fromAccount, toAccount);
+      await beforeAllFunction({
+        userdata: "skip-onboarding",
+        speculosApp: AppInfos.EXCHANGE,
+        cliCommandsOnApp: [
+          {
+            app: fromAccount.currency.speculosApp,
+            cmd: liveDataWithAddressCommand(fromAccount),
+          },
+          {
+            app: toAccount.currency.speculosApp,
+            cmd: liveDataWithAddressCommand(toAccount),
+          },
+        ],
+      });
+    });
+
+    tmsLinks.forEach(tmsLink => $TmsLink(tmsLink));
+    tags.forEach(tag => $Tag(tag));
+    it(`Swap test provider redirection (${provider.uiName})`, async () => {
+      const minAmount = await app.swapLiveApp.getMinimumAmount(fromAccount, toAccount);
+      const swap = new Swap(fromAccount, toAccount, minAmount);
+
+      await performSwapUntilQuoteSelectionStep(
+        swap.accountToDebit,
+        swap.accountToCredit,
+        minAmount,
+        true,
+      );
+
+      await app.swapLiveApp.selectSpecificProvider(provider.uiName);
+      await app.swapLiveApp.goToProviderLiveApp(provider.uiName);
+      if (provider.uiName === "1inch") {
+        allure.issue("QAA-854");
+        allure.statusDetails({ message: "Skipping 1inch URL verification due to QAA-854" });
+        return;
+      }
+      await app.swapLiveApp.verifyLiveAppTitle(provider.uiName.toLowerCase());
+    });
+  });
+}
+
+export function runSwapMultiStepProviderFlowTest(
+  fromAccount: Account,
+  toAccount: Account,
+  provider: Provider,
+  tags: string[],
+  tmsLinks?: string[],
+) {
+  describe("Swap - Multi-step provider flow", () => {
+    beforeAll(async () => {
+      await app.speculos.setExchangeDependencies(fromAccount, toAccount);
+      await beforeAllFunction({
+        userdata: "skip-onboarding",
+        speculosApp: AppInfos.EXCHANGE,
+        cliCommandsOnApp: [
+          {
+            app: fromAccount.currency.speculosApp,
+            cmd: liveDataWithAddressCommand(fromAccount),
+          },
+          {
+            app: toAccount.currency.speculosApp,
+            cmd: liveDataWithAddressCommand(toAccount),
+          },
+        ],
+      });
+    });
+
+    tmsLinks?.forEach(tmsLink => $TmsLink(tmsLink));
+    tags.forEach(tag => $Tag(tag));
+    it(`Swap multi-step transaction approval (${provider.uiName})`, async () => {
+      const minAmount = await app.swapLiveApp.getMinimumAmount(fromAccount, toAccount);
+
+      await performSwapUntilQuoteSelectionStep(fromAccount, toAccount, minAmount, true);
+      await app.swapLiveApp.selectSpecificProvider(provider.uiName);
+      await app.common.disableSynchronizationForiOS();
+      await app.swapLiveApp.tapExecuteSwap();
+      await app.swapLiveApp.checkElementsPresenceOnMultiStepSwapApproval();
+      await app.swapLiveApp.tapExecuteSwapOnStepApproval();
     });
   });
 }
