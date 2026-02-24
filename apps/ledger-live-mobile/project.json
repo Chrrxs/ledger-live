@@ -1,5 +1,11 @@
 {
   "targets": {
+    "build": {
+      "dependsOn": [
+        "^build"
+      ],
+      "executor": "nx:noop"
+    },
     "lint": {
       "outputs": [
         "{projectRoot}/lint.json"
@@ -14,11 +20,6 @@
     "e2e:ci": {
       "outputs": [
         "{projectRoot}/artifacts/**"
-      ],
-      "inputs": [
-        "default",
-        "mobileEnv",
-        "sharedEnv"
       ]
     },
     "android:apk": {
@@ -35,21 +36,11 @@
     "ios:ci:adhoc": {
       "outputs": [
         "{projectRoot}/ios/build/**"
-      ],
-      "inputs": [
-        "default",
-        "mobileEnv",
-        "sharedEnv"
       ]
     },
     "ios:local:ipa": {
       "outputs": [
         "{projectRoot}/ios/build/**"
-      ],
-      "inputs": [
-        "default",
-        "mobileEnv",
-        "sharedEnv"
       ]
     }
   }
