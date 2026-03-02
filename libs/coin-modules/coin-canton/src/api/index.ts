@@ -1,18 +1,18 @@
 import {
   AlpacaApi,
+  Balance,
   Block,
   BlockInfo,
+  CraftedTransaction,
   Cursor,
   FeeEstimation,
+  ListOperationsOptions,
+  Operation,
   Page,
-  Validator,
   Reward,
   Stake,
   TransactionIntent,
-  Operation,
-  Balance,
-  ListOperationsOptions,
-  CraftedTransaction,
+  Validator,
 } from "@ledgerhq/coin-framework/api/index";
 import { combine } from "../common-logic/transaction/combine";
 import coinConfig, { type CantonConfig } from "../config";

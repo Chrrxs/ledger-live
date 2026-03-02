@@ -1,10 +1,10 @@
 import { encodeAccountId } from "@ledgerhq/coin-framework/lib/account/accountId";
 import {
+  AmountRequired,
   InvalidAddress,
   InvalidAddressBecauseDestinationIsAlsoSource,
   NotEnoughBalance,
   RecipientRequired,
-  AmountRequired,
 } from "@ledgerhq/errors";
 import { DatasetTest } from "@ledgerhq/types-live";
 import BigNumber from "bignumber.js";
