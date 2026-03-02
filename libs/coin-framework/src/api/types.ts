@@ -672,6 +672,7 @@ export type AlpacaApi<
    * @throws if the transaction is rejected by the network (e.g., invalid signature, insufficient funds)
    */
   broadcast: (tx: string, broadcastConfig?: BroadcastConfig) => Promise<string>;
+  getTxData: (intent: TransactionIntent<MemoType, TxDataType>) => TxDataType;
 };
 
 export type ChainSpecificRules = {
