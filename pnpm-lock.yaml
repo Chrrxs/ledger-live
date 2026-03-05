@@ -7651,6 +7651,12 @@ importers:
       '@celo/wallet-ledger':
         specifier: ^8.0.0
         version: 8.0.1
+      '@ethersproject/bytes':
+        specifier: ^5.7.0
+        version: 5.8.0
+      '@ethersproject/keccak256':
+        specifier: ^5.7.0
+        version: 5.8.0
       '@ledgerhq/errors':
         specifier: workspace:^
         version: link:../errors
@@ -40004,10 +40010,10 @@ snapshots:
     dependencies:
       '@ethersproject/address': 5.7.0
       '@ethersproject/bignumber': 5.7.0
-      '@ethersproject/bytes': 5.7.0
+      '@ethersproject/bytes': 5.8.0
       '@ethersproject/constants': 5.7.0
       '@ethersproject/hash': 5.7.0
-      '@ethersproject/keccak256': 5.7.0
+      '@ethersproject/keccak256': 5.8.0
       '@ethersproject/logger': 5.7.0
       '@ethersproject/properties': 5.7.0
       '@ethersproject/strings': 5.7.0
@@ -40076,7 +40082,7 @@ snapshots:
 
   '@ethersproject/bignumber@5.7.0':
     dependencies:
-      '@ethersproject/bytes': 5.7.0
+      '@ethersproject/bytes': 5.8.0
       '@ethersproject/logger': 5.7.0
       bn.js: 5.2.1
 
@@ -40154,7 +40160,7 @@ snapshots:
 
   '@ethersproject/rlp@5.7.0':
     dependencies:
-      '@ethersproject/bytes': 5.7.0
+      '@ethersproject/bytes': 5.8.0
       '@ethersproject/logger': 5.7.0
 
   '@ethersproject/rlp@5.8.0':
@@ -40198,9 +40204,9 @@ snapshots:
     dependencies:
       '@ethersproject/address': 5.7.0
       '@ethersproject/bignumber': 5.7.0
-      '@ethersproject/bytes': 5.7.0
+      '@ethersproject/bytes': 5.8.0
       '@ethersproject/constants': 5.7.0
-      '@ethersproject/keccak256': 5.7.0
+      '@ethersproject/keccak256': 5.8.0
       '@ethersproject/logger': 5.7.0
       '@ethersproject/properties': 5.7.0
       '@ethersproject/rlp': 5.7.0
