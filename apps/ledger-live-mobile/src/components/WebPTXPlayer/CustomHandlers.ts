@@ -39,6 +39,7 @@ import { useRemoteLiveAppContext } from "@ledgerhq/live-common/platform/provider
 import { useLocalLiveAppContext } from "@ledgerhq/live-common/wallet-api/LocalLiveAppProvider/index";
 import { usesEncodedAccountIdFormat } from "@ledgerhq/live-common/wallet-api/utils/deriveAccountIdForManifest";
 import { updateAccountWithUpdater } from "~/actions/accounts";
+import { makeSetEarnInfoBottomSheetAction } from "~/actions/earn";
 import { useDispatch } from "~/context/hooks";
 import { ExchangeSwap } from "@ledgerhq/live-common/exchange/swap/types";
 import { useWalletFeaturesConfig } from "@ledgerhq/live-common/featureFlags/index";
@@ -286,6 +287,17 @@ export function useCustomExchangeHandlers({
         }
 
         return results;
+      },
+      "custom.openEarnInfoBottomSheet": async (request: {
+        params?: { title?: string; message?: string };
+      }) => {
+        const { title, message } = request.params || {};
+        dispatch(
+          makeSetEarnInfoBottomSheetAction({
+            message,
+            title,
+          }),
+        );
       },
     };
 
