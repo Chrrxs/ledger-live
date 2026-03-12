@@ -1,6 +1,6 @@
 import { device } from "detox";
-import { close as closeBridge } from "./bridge/server";
 import { isWallet40, launchApp, setupEnvironment } from "./helpers/commonHelpers";
+import { close as closeBridge } from "./bridge/server";
 import { getEnv, setEnv } from "@ledgerhq/live-env";
 import { allure } from "jest-allure2-reporter/api";
 
