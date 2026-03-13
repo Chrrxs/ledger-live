@@ -1,4 +1,3 @@
-import invariant from "invariant";
 import { apiClient } from "../network/api";
 import type { AleoAccount } from "../types";
 import { deserializeTransaction } from "./utils";
@@ -10,9 +9,6 @@ export async function broadcast({
   account: AleoAccount;
   signedTx: string;
 }): Promise<string> {
-  const jwt = account.aleoResources?.provableApi?.jwt?.token;
-  invariant(jwt, `aleo: jwt token is missing for ${account.freshAddress}`);
-
   // get authorization and feeAuthorization from signed transaction
   const { authorization, feeAuthorization } = deserializeTransaction<{
     authorization: Record<string, unknown>;
@@ -23,7 +19,6 @@ export async function broadcast({
     currency: account.currency,
     authorization,
     ...(feeAuthorization && { feeAuthorization }),
-    jwt,
     broadcast: true,
   });
 

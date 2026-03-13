@@ -2,7 +2,6 @@ import BigNumber from "bignumber.js";
 import type { TxDataNotSupported } from "@ledgerhq/coin-framework/api/types";
 import type { TRANSACTION_TYPE } from "../constants";
 import type {
-  AleoJWT,
   AleoRecordScannerStatusResponse,
   AleoPublicTransactionDetailsResponse,
   AleoPrivateRecord,
@@ -23,9 +22,6 @@ export type EnrichedPrivateRecord = {
 };
 
 export interface ProvableApi {
-  apiKey?: string;
-  consumerId?: string;
-  jwt?: AleoJWT;
   uuid?: string;
   scannerStatus?: AleoRecordScannerStatusResponse;
 }
