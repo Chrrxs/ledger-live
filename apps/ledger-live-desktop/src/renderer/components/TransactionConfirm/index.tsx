@@ -55,7 +55,16 @@ const AmountField = ({ account, status: { amount }, field }: FieldComponentProps
 const FeesField = ({ account, parentAccount, status, field }: FieldComponentProps) => {
   const mainAccount = getMainAccount(account, parentAccount);
   const { estimatedFees } = status;
-  const feesUnit = useAccountUnit(mainAccount);
+
+  // Use feeCurrencyAccount if specified (e.g., for Celo non-native fee currencies)
+  const feeCurrencyAccountId =
+    "feeCurrencyAccountId" in status ? status.feeCurrencyAccountId : undefined;
+  const feeCurrencyAccount =
+    feeCurrencyAccountId && mainAccount.type === "Account"
+      ? mainAccount.subAccounts?.find(sub => sub.id === feeCurrencyAccountId)
+      : undefined;
+
+  const feesUnit = useAccountUnit(feeCurrencyAccount ?? mainAccount);
   return (
     <TransactionConfirmField label={field.label}>
       <FormattedVal
