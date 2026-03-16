@@ -289,7 +289,7 @@ export function useCustomExchangeHandlers({
 
         return results;
       },
-      "custom.openEarnInfoBottomSheet": createOpenEarnInfoBottomSheetHandler(dispatch),
+      "custom.bottomSheet.info": createOpenEarnInfoBottomSheetHandler(dispatch),
     };
 
     return {
