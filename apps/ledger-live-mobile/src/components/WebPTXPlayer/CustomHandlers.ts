@@ -40,6 +40,7 @@ import { useLocalLiveAppContext } from "@ledgerhq/live-common/wallet-api/LocalLi
 import { usesEncodedAccountIdFormat } from "@ledgerhq/live-common/wallet-api/utils/deriveAccountIdForManifest";
 import { updateAccountWithUpdater } from "~/actions/accounts";
 import { makeSetEarnInfoBottomSheetAction } from "~/actions/earn";
+import type { Dispatch } from "redux";
 import { useDispatch } from "~/context/hooks";
 import { ExchangeSwap } from "@ledgerhq/live-common/exchange/swap/types";
 import { useWalletFeaturesConfig } from "@ledgerhq/live-common/featureFlags/index";
@@ -288,17 +289,7 @@ export function useCustomExchangeHandlers({
 
         return results;
       },
-      "custom.openEarnInfoBottomSheet": async (request: {
-        params?: { title?: string; message?: string };
-      }) => {
-        const { title, message } = request.params || {};
-        dispatch(
-          makeSetEarnInfoBottomSheetAction({
-            message,
-            title,
-          }),
-        );
-      },
+      "custom.openEarnInfoBottomSheet": createOpenEarnInfoBottomSheetHandler(dispatch),
     };
 
     return {
@@ -505,4 +496,16 @@ export function useCustomExchangeHandlers({
 
 export function usePTXCustomHandlers(manifest: WebviewProps["manifest"], accounts: AccountLike[]) {
   return useCustomExchangeHandlers({ manifest, accounts, sendAppReady: sendEarnLiveAppReady });
+}
+
+export function createOpenEarnInfoBottomSheetHandler(dispatch: Dispatch) {
+  return async (request: { params?: { title?: string; message?: string } }) => {
+    const { title, message } = request.params || {};
+    dispatch(
+      makeSetEarnInfoBottomSheetAction({
+        message,
+        title,
+      }),
+    );
+  };
 }
