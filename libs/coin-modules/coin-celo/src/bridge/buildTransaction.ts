@@ -157,7 +157,6 @@ const buildTransaction = async (account: CeloAccount, transaction: Transaction) 
       value: valueToHex(value),
       ...(transaction.feeCurrency
         ? {
-            type: "cip64",
             feeCurrency: transaction.feeCurrency,
           }
         : {}),
