@@ -499,13 +499,10 @@ export function usePTXCustomHandlers(manifest: WebviewProps["manifest"], account
 }
 
 export function createOpenEarnInfoBottomSheetHandler(dispatch: Dispatch) {
-  return async (request: { params?: { title?: string; message?: string } }) => {
-    const { title, message } = request.params || {};
-    dispatch(
-      makeSetEarnInfoBottomSheetAction({
-        message,
-        title,
-      }),
-    );
+  return async (request: { params?: { title: string; message: string } }) => {
+    const { params } = request;
+    if (params) {
+      dispatch(makeSetEarnInfoBottomSheetAction(params));
+    }
   };
 }

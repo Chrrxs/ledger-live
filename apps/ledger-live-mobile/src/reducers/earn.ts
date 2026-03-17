@@ -13,7 +13,7 @@ import type { EarnState, State } from "./types";
 
 export const INITIAL_STATE: EarnState = {
   infoModal: {},
-  infoBottomSheet: {},
+  infoBottomSheet: undefined,
   menuModal: undefined,
   protocolInfoModal: undefined,
 };
@@ -25,7 +25,7 @@ const handlers: ReducerMap<EarnState, EarnPayload> = {
   }),
   [EarnActionTypes.EARN_INFO_BOTTOM_SHEET]: (state, action): EarnState => ({
     ...state,
-    infoBottomSheet: (action as Action<EarnSetInfoBottomSheetPayload>).payload ?? {},
+    infoBottomSheet: (action as Action<EarnSetInfoBottomSheetPayload>).payload,
   }),
   [EarnActionTypes.EARN_MENU_MODAL]: (state, action): EarnState => ({
     ...state,

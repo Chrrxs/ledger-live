@@ -7,9 +7,11 @@ import QueuedDrawerBottomSheet from "LLM/components/QueuedDrawer/QueuedDrawerBot
 
 export function EarnInfoBottomSheet() {
   const dispatch = useDispatch();
-  const { message, title } = useSelector(earnInfoBottomSheetSelector);
+  const infoBottomSheet = useSelector(earnInfoBottomSheetSelector);
+  const message = infoBottomSheet?.message;
+  const title = infoBottomSheet?.title;
 
-  const isRequestingToBeOpened = !!(message || title);
+  const isRequestingToBeOpened = !!infoBottomSheet;
 
   const closeBottomSheet = () => dispatch(makeSetEarnInfoBottomSheetAction(undefined));
 

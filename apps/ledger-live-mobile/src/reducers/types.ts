@@ -316,9 +316,9 @@ export type EarnState = {
     messageTitle?: string;
     learnMoreLink?: string;
   };
-  infoBottomSheet: {
-    message?: string;
-    title?: string;
+  infoBottomSheet?: {
+    message: string;
+    title: string;
   };
   menuModal?: {
     title?: string;

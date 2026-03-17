@@ -499,7 +499,7 @@ export enum EarnActionTypes {
 
 export type EarnSetInfoModalPayload = EarnState["infoModal"] | undefined;
 
-export type EarnSetInfoBottomSheetPayload = EarnState["infoBottomSheet"] | undefined;
+export type EarnSetInfoBottomSheetPayload = EarnState["infoBottomSheet"];
 
 export type EarnSetMenuModalPayload = EarnState["menuModal"] | undefined;
 

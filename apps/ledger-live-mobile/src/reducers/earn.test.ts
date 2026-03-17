@@ -12,11 +12,11 @@ describe("earn reducer", () => {
       expect(state.infoBottomSheet).toEqual(payload);
     });
 
-    it("should set infoBottomSheet to empty object when payload is undefined", () => {
+    it("should set infoBottomSheet to undefined when payload is undefined", () => {
       const action = makeSetEarnInfoBottomSheetAction(undefined);
       const state = reducer(INITIAL_STATE, action);
 
-      expect(state.infoBottomSheet).toEqual({});
+      expect(state.infoBottomSheet).toBeUndefined();
     });
 
     it("should preserve other earn state when updating infoBottomSheet", () => {
@@ -24,7 +24,7 @@ describe("earn reducer", () => {
         ...INITIAL_STATE,
         infoModal: { messageTitle: "Modal" },
       };
-      const payload = { title: "Sheet" };
+      const payload = { title: "Sheet", message: "Sheet message" };
       const action = makeSetEarnInfoBottomSheetAction(payload);
       const state = reducer(baseState, action);
 
@@ -48,12 +48,12 @@ describe("earnInfoBottomSheetSelector", () => {
     expect(earnInfoBottomSheetSelector(state)).toEqual(infoBottomSheet);
   });
 
-  it("should return empty object when infoBottomSheet is initial", () => {
+  it("should return undefined when infoBottomSheet is initial", () => {
     const state: State = {
       ...({} as State),
       earn: INITIAL_STATE,
     };
 
-    expect(earnInfoBottomSheetSelector(state)).toEqual({});
+    expect(earnInfoBottomSheetSelector(state)).toBeUndefined();
   });
 });

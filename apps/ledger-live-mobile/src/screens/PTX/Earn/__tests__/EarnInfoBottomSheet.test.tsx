@@ -51,13 +51,13 @@ const renderEarnInfoBottomSheet = (infoBottomSheet: State["earn"]["infoBottomShe
 
 describe("EarnInfoBottomSheet", () => {
   it("renders without crashing when info bottom sheet state is empty", () => {
-    const { getByTestId } = renderEarnInfoBottomSheet({});
+    const { getByTestId } = renderEarnInfoBottomSheet(undefined);
 
     expect(getByTestId("queued-drawer-bottom-sheet")).toBeTruthy();
   });
 
   it("passes isRequestingToBeOpened false when title and message are empty", () => {
-    renderEarnInfoBottomSheet({});
+    renderEarnInfoBottomSheet(undefined);
 
     expect(screen.getByTestId("is-requesting-to-be-opened")).toHaveTextContent("false");
   });
@@ -89,6 +89,6 @@ describe("EarnInfoBottomSheet", () => {
 
     await user.press(screen.getByTestId("close-bottom-sheet"));
 
-    expect(store.getState().earn.infoBottomSheet).toEqual({});
+    expect(store.getState().earn.infoBottomSheet).toBeUndefined();
   });
 });
