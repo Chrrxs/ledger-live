@@ -126,6 +126,10 @@ const DBMiddleware: Middleware<object, State> = store => next => action => {
     setKey("app", "identities", persisted);
   }
 
+  if (oldState.featureFlags !== newState.featureFlags) {
+    setKey("app", "featureFlags", newState.featureFlags);
+  }
+
   return res;
 };
 

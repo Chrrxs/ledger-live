@@ -54,6 +54,11 @@ import { fetchTrustchain } from "./actions/trustchain";
 import { setupRecentAddressesStore } from "./recentAddresses";
 import { startAnalytics } from "./analytics/segment";
 import { initIdentities } from "~/renderer/helpers/identities";
+import {
+  importState as importFeatureFlagsState,
+  FEATURE_FLAGS_INITIAL_STATE,
+  type FeatureFlagsState,
+} from "@shared/feature-flags";
 
 const rootNode = document.getElementById("react-root");
 
@@ -227,6 +232,23 @@ async function init() {
   const marketState = await getKey("app", "market");
   if (marketState) {
     store.dispatch(importMarketState(marketState));
+  }
+
+  const persistedFeatureFlags = await getKey("app", "featureFlags");
+  if (persistedFeatureFlags) {
+    store.dispatch(importFeatureFlagsState(persistedFeatureFlags as FeatureFlagsState));
+  } else if (
+    initialSettings?.overriddenFeatureFlags &&
+    Object.keys(initialSettings.overriddenFeatureFlags).length > 0
+  ) {
+    store.dispatch(
+      importFeatureFlagsState({
+        ...FEATURE_FLAGS_INITIAL_STATE,
+        overrides:
+          initialSettings.overriddenFeatureFlags as unknown as typeof FEATURE_FLAGS_INITIAL_STATE.overrides,
+        bannerVisible: initialSettings.featureFlagsButtonVisible ?? false,
+      }),
+    );
   }
 
   webFrame.setVisualZoomLevelLimits(1, 1);

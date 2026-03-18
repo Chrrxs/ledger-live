@@ -20,13 +20,12 @@ import { withV3StyleProvider } from "~/renderer/styles/StyleProviderV3";
 import FeatureFlagDetails from "./FeatureFlagDetails";
 import GroupedFeatures from "./GroupedFeatures";
 import TabBar from "~/renderer/components/TabBar";
-import { featureFlagsButtonVisibleSelector } from "~/renderer/reducers/settings";
-import { setFeatureFlagsButtonVisible } from "~/renderer/actions/settings";
+import { featureFlagsBannerVisibleSelector, setBannerVisible } from "@shared/feature-flags";
 import { objectKeysType } from "@ledgerhq/live-common/helpers";
 
 export const FeatureFlagContent = withV3StyleProvider((props: { expanded?: boolean }) => {
   const { t } = useTranslation();
-  const featureFlagsButtonVisible = useSelector(featureFlagsButtonVisibleSelector);
+  const featureFlagsButtonVisible = useSelector(featureFlagsBannerVisibleSelector);
   const dispatch = useDispatch();
   const { isFeature, resetFeatures } = useFeatureFlags();
   const [focusedName, setFocusedName] = useState<string | undefined>();
@@ -107,7 +106,7 @@ export const FeatureFlagContent = withV3StyleProvider((props: { expanded?: boole
   }, []);
 
   const setFeatureFlagButtonVisible = useCallback(() => {
-    dispatch(setFeatureFlagsButtonVisible(!featureFlagsButtonVisible));
+    dispatch(setBannerVisible(!featureFlagsButtonVisible));
   }, [dispatch, featureFlagsButtonVisible]);
 
   return (
