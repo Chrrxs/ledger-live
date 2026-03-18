@@ -12,6 +12,7 @@ import {
   saveBle,
   saveCountervalues,
   saveCryptoAssetsCacheState,
+  saveFeatureFlagsState,
   saveIdentities,
   saveLargeMoverState,
   saveMarketState,
@@ -160,6 +161,8 @@ const largeMoverNotEquals = (a: State, b: State) => a.largeMover !== b.largeMove
 
 const cryptoAssetsNotEquals = (a: State, b: State) =>
   !persistedCALContentEqual(extractPersistedCALFromState(a), extractPersistedCALFromState(b));
+const featureFlagsNotEquals = (a: State, b: State) => a.featureFlags !== b.featureFlags;
+const featureFlagsLense = (state: State) => state.featureFlags;
 const identitiesNotEquals = (a: State, b: State) => a.identities !== b.identities;
 
 const extractIdentitiesForPersistence = (state: State) =>
@@ -257,6 +260,13 @@ export const ConfigureDBSaveEffects = () => {
     getChangesStats: identitiesNotEquals,
     lense: extractIdentitiesForPersistence,
     saveAtStart: true, // since the middleware has already possibly saved the identities, we need to be sure to save it at start
+  });
+
+  useDBSaveEffect({
+    save: saveFeatureFlagsState,
+    throttle: 400,
+    getChangesStats: featureFlagsNotEquals,
+    lense: featureFlagsLense,
   });
 
   return null;
