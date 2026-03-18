@@ -5,23 +5,23 @@ import { delay } from "@ledgerhq/live-promise";
 import { log } from "@ledgerhq/logs";
 import { CryptoCurrency } from "@ledgerhq/types-cryptoassets";
 import BigNumber from "bignumber.js";
-import { ethers, JsonRpcProvider } from "ethers";
+import { JsonRpcProvider, ethers } from "ethers";
 import ERC20Abi from "../../abis/erc20.abi.json";
 import OptimismGasPriceOracleAbi from "../../abis/optimismGasPriceOracle.abi.json";
 import ScrollGasPriceOracleAbi from "../../abis/scrollGasPriceOracle.abi.json";
 import { getCoinConfig } from "../../config";
 import { GasEstimationError, InsufficientFunds, UnsupportedRpcMethodError } from "../../errors";
 import { FeeHistory } from "../../types";
-import { safeEncodeEIP55, normalizeAddress } from "../../utils";
-import { hasErrorCode, isUnsupportedRpcMethodError } from "./rpc.errors";
+import { normalizeAddress, safeEncodeEIP55 } from "../../utils";
+import { hasErrorCode, isRateLimitError, isUnsupportedRpcMethodError } from "./rpc.errors";
 import {
-  NodeApi,
-  isExternalNodeConfig,
   ERC20Transfer,
-  PrefetchedBlockTransaction,
   LogWithAddress,
-  TransactionReceipt,
+  NodeApi,
+  PrefetchedBlockTransaction,
   TraceBlockItem,
+  TransactionReceipt,
+  isExternalNodeConfig,
   isTraceBlockCallAction,
 } from "./types";
 
@@ -98,6 +98,7 @@ export async function withApi<T>(
   currency: CryptoCurrency,
   execute: (api: JsonRpcProvider) => Promise<T>,
   retries = DEFAULT_RETRIES_RPC_METHODS,
+  retryCondition?: (e: unknown) => boolean,
 ): Promise<T> {
   const config = getCoinConfig(currency).info;
 
@@ -115,11 +116,16 @@ export async function withApi<T>(
     return await execute(provider);
   } catch (e) {
     if (retries) {
+      if (retryCondition && !retryCondition(e)) {
+        throw e;
+      }
+
       // wait the RPC timeout before trying again
       await delay(RPC_TIMEOUT);
       // decrement with prefix here or it won't work
       return withApi<T>(currency, execute, --retries);
     }
+
     throw e;
   }
 }
@@ -165,12 +171,19 @@ export const getCoinBalance: NodeApi["getCoinBalance"] = (currency, address) =>
 /**
  * Get the balance of an address
  */
-export const getTokenBalance: NodeApi["getTokenBalance"] = (currency, address, contractAddress) =>
-  withApi(currency, async api => {
-    const erc20 = new ethers.Contract(normalizeAddress(contractAddress), ERC20Abi, api);
-    const balance = await erc20.balanceOf(normalizeAddress(address));
-    return new BigNumber(balance.toString());
-  });
+export const getTokenBalance: NodeApi["getTokenBalance"] = (currency, address, contractAddress) => {
+  const retryCondition = (e: unknown) => isRateLimitError(e);
+  return withApi(
+    currency,
+    async api => {
+      const erc20 = new ethers.Contract(normalizeAddress(contractAddress), ERC20Abi, api);
+      const balance = await erc20.balanceOf(normalizeAddress(address));
+      return new BigNumber(balance.toString());
+    },
+    DEFAULT_RETRIES_RPC_METHODS,
+    retryCondition,
+  );
+};
 
 /**
  * Get account nonce

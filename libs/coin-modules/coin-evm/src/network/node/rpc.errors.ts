@@ -22,6 +22,10 @@ export function isUnsupportedRpcMethodError(error: unknown): boolean {
   return collectRpcErrorCodes(error).some(code => unsupportedCodes.has(code));
 }
 
+export function isRateLimitRpcError(error: unknown): boolean {
+  return collectRpcErrorCodes(error).some(code => code === "-32005");
+}
+
 function collectRpcErrorCodes(error: unknown): string[] {
   const result = new Set<string>();
   const visited = new WeakSet<object>();
@@ -65,4 +69,16 @@ function normalizeRpcErrorCode(code: unknown): string | null {
     return code.toLowerCase();
   }
   return null;
+}
+
+export function isRateLimitError(error: unknown): boolean {
+  if (error instanceof Error) {
+    const hasErrorCode =
+      "code" in error && (error.code === "SERVER_ERROR" || String(error.code) === "429");
+    const hasErrorStatus = "status" in error && String(error.status) === "429";
+    const hasErrorStatusCode = "statusCode" in error && String(error.statusCode) === "429";
+    return hasErrorCode || hasErrorStatus || hasErrorStatusCode || isRateLimitRpcError(error);
+  }
+
+  return false;
 }
