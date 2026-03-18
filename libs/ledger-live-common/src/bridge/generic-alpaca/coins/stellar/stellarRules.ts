@@ -1,6 +1,6 @@
 import { StellarBurnAddressError } from "@ledgerhq/coin-stellar/types";
 import { STELLAR_BURN_ADDRESS } from "@ledgerhq/coin-stellar/logic";
-import type { ChainSpecificRules } from "../types";
+import type { ChainSpecificRules } from "../../types";
 
 export function getChainSpecificRules(): ChainSpecificRules {
   return {

@@ -1,38 +1,15 @@
-import stellarGetAddress from "@ledgerhq/coin-stellar/signer/getAddress";
-import Stellar from "@ledgerhq/hw-app-str";
-import { StrKey } from "@stellar/stellar-sdk";
 import { CreateSigner, executeWithSigner } from "../../setup";
 import Transport from "@ledgerhq/hw-transport";
 import { AlpacaSigner } from "./types";
 import { DerivationType, LedgerSigner as TaquitoLedgerSigner } from "@taquito/ledger-signer";
 import tezosGetAddress from "@ledgerhq/coin-tezos/signer/getAddress";
 import Tezos from "@ledgerhq/hw-app-tezos";
-import { context as evmContext, getAddress as evmGetAddress } from "./Eth";
-import { context as xrpContext, getAddress as xrpGetAddress } from "./Xrp";
-
-const createSignerStellar: CreateSigner<Stellar> = (transport: Transport) => {
-  const stellar = new Stellar(transport);
-  const originalSignTransaction = stellar.signTransaction;
-  // Return the original Stellar instance with overridden methods
-  return Object.assign(stellar, {
-    signTransaction: async (path: string, transaction: string) => {
-      const unsignedPayload: Buffer = Buffer.from(transaction, "base64");
-      const { signature } = await originalSignTransaction(path, unsignedPayload);
-      return signature.toString("base64");
-    },
-    getAddress: async (path: string, verify?: boolean) => {
-      const { rawPublicKey } = await stellar.getPublicKey(path, verify);
-      const publicKey = StrKey.encodeEd25519PublicKey(rawPublicKey);
-      return {
-        path,
-        address: publicKey,
-        publicKey: publicKey,
-      };
-    },
-  });
-};
-
-const signerContextStellar = executeWithSigner(createSignerStellar);
+import { context as evmContext, getAddress as evmGetAddress } from "../coins/evm/Eth";
+import { context as xrpContext, getAddress as xrpGetAddress } from "../coins/xrp/Xrp";
+import {
+  context as stellarContext,
+  getAddress as stellarGetAddress,
+} from "../coins/stellar/Stellar";
 
 const createSignerTezos: CreateSigner<
   Tezos & { createLedgerSigner: (path: string, prompt: boolean, derivationType: number) => any }
@@ -78,8 +55,8 @@ export function getSigner(network: string): AlpacaSigner {
     }
     case "stellar": {
       return {
-        getAddress: stellarGetAddress(signerContextStellar),
-        context: signerContextStellar,
+        getAddress: stellarGetAddress,
+        context: stellarContext,
       };
     }
     case "tezos": {

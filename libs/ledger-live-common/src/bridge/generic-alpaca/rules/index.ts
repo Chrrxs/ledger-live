@@ -1,5 +1,5 @@
 import type { ChainSpecificRules } from "../types";
-import { getChainSpecificRules as getStellarChainSpecificRules } from "./stellar";
+import { getChainSpecificRules as getStellarChainSpecificRules } from "../coins/stellar/stellarRules";
 
 export function getChainSpecificRules(network: string): ChainSpecificRules | undefined {
   switch (network) {

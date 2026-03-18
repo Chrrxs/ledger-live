@@ -20,7 +20,7 @@ import {
   GenericTransactionRaw,
   OperationCommon,
 } from "./types";
-import { StellarMemo } from "@ledgerhq/coin-stellar/types/bridge";
+import { StellarMemo } from "@ledgerhq/coin-stellar/types/model";
 
 type BigNumberToBigIntDeep<T> = T extends BigNumber
   ? bigint

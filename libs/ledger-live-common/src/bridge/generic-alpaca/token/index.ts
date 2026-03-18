@@ -1,7 +1,7 @@
 import type { CryptoCurrency, TokenCurrency } from "@ledgerhq/types-cryptoassets";
 import type { AssetInfo } from "@ledgerhq/coin-framework/api/types";
-import * as evmToken from "./evm";
-import * as stellarToken from "./stellar";
+import * as evmToken from "../coins/evm/evmToken";
+import * as stellarToken from "../coins/stellar/stellarToken";
 
 export function getTokenFromAsset(network: string, currency: CryptoCurrency) {
   switch (network) {
