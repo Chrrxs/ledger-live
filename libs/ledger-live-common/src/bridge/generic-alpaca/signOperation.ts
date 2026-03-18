@@ -15,6 +15,7 @@ import { TransactionIntent } from "@ledgerhq/coin-framework/api/types";
 import { log } from "@ledgerhq/logs";
 import BigNumber from "bignumber.js";
 import { GenericTransaction } from "./types";
+import { getAssetFromToken } from "./token";
 
 /**
  * Enriches transaction intent with memo and asset information
@@ -36,7 +37,7 @@ function enrichTransactionIntent(
  * Sign Transaction with Ledger hardware
  */
 export const genericSignOperation =
-  (_network: string, kind: string) =>
+  (network: string, kind: string) =>
   (signerContext: SignerContext<any>): AccountBridge<GenericTransaction>["signOperation"] =>
   ({
     account,
@@ -76,9 +77,10 @@ export const genericSignOperation =
             type: transaction.type,
           };
           // TODO Remove the call to `validateIntent` https://ledgerhq.atlassian.net/browse/LIVE-22227
+          const getAssetFromTokenForCurrency = getAssetFromToken(network, account.currency);
           const { amount } = await alpacaApi.validateIntent(
             transactionToIntent(account, draftTransaction, alpacaApi.computeIntentType),
-            extractBalances(account, alpacaApi.getAssetFromToken),
+            extractBalances(account, getAssetFromTokenForCurrency),
             customFees,
           );
           transaction.amount = new BigNumber(amount.toString());

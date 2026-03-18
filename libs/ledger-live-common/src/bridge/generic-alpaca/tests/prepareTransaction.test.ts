@@ -10,6 +10,11 @@ jest.mock("../alpaca", () => ({
   getAlpacaApi: jest.fn(),
 }));
 
+const getAssetFromTokenByNetworkMock = jest.fn();
+jest.mock("../token", () => ({
+  getAssetFromToken: (...args: unknown[]) => getAssetFromTokenByNetworkMock(...args),
+}));
+
 jest.mock("../utils", () => ({
   ...jest.requireActual("../utils"),
   transactionToIntent: jest.fn(),
@@ -33,6 +38,7 @@ describe("genericPrepareTransaction", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     (transactionToIntent as jest.Mock).mockReturnValue({ mock: "intent" });
+    getAssetFromTokenByNetworkMock.mockReturnValue(undefined);
   });
 
   it("updates fees if they differ", async () => {
@@ -186,9 +192,11 @@ describe("genericPrepareTransaction", () => {
     });
     (getAlpacaApi as jest.Mock).mockReturnValue({
       estimateFees: () => Promise.resolve({ value: 0n }),
-      getAssetFromToken: (token, owner) =>
-        token.id === "usdc" ? { assetOwner: owner, assetReference: token.id } : undefined,
     });
+    getAssetFromTokenByNetworkMock.mockReturnValue((token: TokenCurrency, owner: string) => ({
+      assetOwner: owner,
+      assetReference: token.id,
+    }));
     const prepareTransaction = genericPrepareTransaction("testnet", "local");
 
     await prepareTransaction(

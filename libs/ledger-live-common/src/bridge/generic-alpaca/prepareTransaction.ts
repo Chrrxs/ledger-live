@@ -6,6 +6,7 @@ import { AssetInfo, FeeEstimation } from "@ledgerhq/coin-framework/api/types";
 import { decodeTokenAccountId } from "@ledgerhq/ledger-wallet-framework/account/index";
 import { TokenCurrency } from "@ledgerhq/types-cryptoassets";
 import { GenericTransaction } from "./types";
+import { getAssetFromToken } from "./token";
 
 function bnEq(a: BigNumber | null | undefined, b: BigNumber | null | undefined): boolean {
   return !a && !b ? true : !a || !b ? false : a.eq(b);
@@ -43,16 +44,18 @@ function propagateField(estimation: FeeEstimation, field: string, dest: GenericT
 }
 
 export function genericPrepareTransaction(
-  _network: string,
+  network: string,
   kind: string,
 ): AccountBridge<GenericTransaction>["prepareTransaction"] {
   return async (account, transaction) => {
-    const { getAssetFromToken, computeIntentType, estimateFees, validateIntent } = getAlpacaApi(
+    const { computeIntentType, estimateFees, validateIntent } = getAlpacaApi(
       account.currency.id,
       kind,
     );
-    const { assetReference, assetOwner } = getAssetFromToken
-      ? await getAssetInfos(transaction, account.freshAddress, getAssetFromToken)
+
+    const getAssetFromTokenForCurrency = getAssetFromToken(network, account.currency);
+    const { assetReference, assetOwner } = getAssetFromTokenForCurrency
+      ? await getAssetInfos(transaction, account.freshAddress, getAssetFromTokenForCurrency)
       : assetInfosFallback(transaction);
     const customParametersFees = transaction.customFees?.parameters?.fees;
 
@@ -137,7 +140,7 @@ export function genericPrepareTransaction(
             },
             computeIntentType,
           ),
-          extractBalances(account, getAssetFromToken),
+          extractBalances(account, getAssetFromTokenForCurrency),
         );
         next.amount = new BigNumber(amount.toString());
       }

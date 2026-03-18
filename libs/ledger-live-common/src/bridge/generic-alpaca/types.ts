@@ -117,3 +117,10 @@ export interface OperationCommon extends Operation {
 export interface OperationCommonRaw extends OperationRaw {
   extra: Record<string, any>;
 }
+
+export type ChainSpecificRules = {
+  getAccountShape: (address: string) => void;
+  getTransactionStatus: {
+    throwIfPendingOperation?: boolean;
+  };
+};

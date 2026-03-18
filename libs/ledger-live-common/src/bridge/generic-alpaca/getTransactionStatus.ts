@@ -1,6 +1,7 @@
 import { AccountBridge } from "@ledgerhq/types-live";
 import { AccountAwaitingSendPendingOperations } from "@ledgerhq/errors";
 import BigNumber from "bignumber.js";
+import { getChainSpecificRules } from "./rules";
 import { getAlpacaApi } from "./alpaca";
 import {
   bigNumberToBigIntDeep,
@@ -9,10 +10,11 @@ import {
   transactionToIntent,
 } from "./utils";
 import { GenericTransaction } from "./types";
+import { getAssetFromToken } from "./token";
 
 // => alpaca validateIntent
 export function genericGetTransactionStatus(
-  _network: string,
+  network: string,
   kind: string,
 ): AccountBridge<GenericTransaction>["getTransactionStatus"] {
   return async (account, transaction) => {
@@ -34,8 +36,8 @@ export function genericGetTransactionStatus(
       sponsored: transaction.sponsored,
     };
 
-    if (alpacaApi.getChainSpecificRules) {
-      const chainSpecificValidation = alpacaApi.getChainSpecificRules();
+    const chainSpecificValidation = getChainSpecificRules(network);
+    if (chainSpecificValidation) {
       if (chainSpecificValidation.getTransactionStatus.throwIfPendingOperation) {
         if (account.pendingOperations.length > 0) {
           throw new AccountAwaitingSendPendingOperations();
@@ -57,10 +59,12 @@ export function genericGetTransactionStatus(
         additionalFees: transaction.additionalFees,
       },
     });
+
+    const getAssetFromTokenForCurrency = getAssetFromToken(network, account.currency);
     const { errors, warnings, estimatedFees, amount, totalSpent, totalFees } =
       await alpacaApi.validateIntent(
         intent,
-        extractBalances(account, alpacaApi.getAssetFromToken),
+        extractBalances(account, getAssetFromTokenForCurrency),
         customFees,
       );
 

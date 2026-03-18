@@ -5,6 +5,7 @@ import { createTransaction } from "./createTransaction";
 import { bigNumberToBigIntDeep, extractBalances, transactionToIntent } from "./utils";
 import BigNumber from "bignumber.js";
 import { GenericTransaction } from "./types";
+import { getAssetFromToken } from "./token";
 
 export function genericEstimateMaxSpendable(
   network,
@@ -31,10 +32,12 @@ export function genericEstimateMaxSpendable(
 
       fees = new BigNumber(value.toString());
     }
+
+    const getAssetFromTokenForCurrency = getAssetFromToken(network, account.currency);
     // TODO Remove the call to `validateIntent` https://ledgerhq.atlassian.net/browse/LIVE-22229
     const { amount } = await alpacaApi.validateIntent(
       transactionToIntent(account, { ...draftTransaction }, alpacaApi.computeIntentType),
-      extractBalances(account, alpacaApi.getAssetFromToken),
+      extractBalances(account, getAssetFromTokenForCurrency),
       bigNumberToBigIntDeep({ value: transaction?.fees ?? new BigNumber(0) }),
     );
     if (["stellar", "tezos", "evm"].includes(network)) {

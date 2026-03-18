@@ -23,11 +23,17 @@ jest.mock("../alpaca", () => ({
     lastBlock: (...a: any[]) => lastBlockMock(...a),
     getBalance: (...a: any[]) => getBalanceMock(...a),
     listOperations: (...a: any[]) => listOperationsMock(...a),
-    getTokenFromAsset: (...a: any[]) => getTokenFromAssetMock(...a),
     refreshOperations: (...a: any[]) => refreshOperationsMock(...a),
-    getChainSpecificRules: () => ({
-      getAccountShape: (...a: any[]) => chainSpecificGetAccountShapeMock(...a),
-    }),
+  }),
+}));
+
+jest.mock("../token", () => ({
+  getTokenFromAsset: (...a: any[]) => getTokenFromAssetMock(...a),
+}));
+
+jest.mock("../rules", () => ({
+  getChainSpecificRules: () => ({
+    getAccountShape: (...a: any[]) => chainSpecificGetAccountShapeMock(...a),
   }),
 }));
 
