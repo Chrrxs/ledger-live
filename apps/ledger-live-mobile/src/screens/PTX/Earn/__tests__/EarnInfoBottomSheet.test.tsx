@@ -72,7 +72,7 @@ describe("EarnInfoBottomSheet", () => {
     expect(screen.getByText("Earn info message body")).toBeTruthy();
   });
 
-  it("passes isRequestingToBeOpened true when title or message is set", () => {
+  it("passes isRequestingToBeOpened true when title and message are set", () => {
     renderEarnInfoBottomSheet({
       title: "Some title",
       message: "Some message",
