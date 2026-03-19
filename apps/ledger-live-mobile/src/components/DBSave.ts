@@ -263,7 +263,7 @@ export const ConfigureDBSaveEffects = () => {
   });
 
   useDBSaveEffect({
-    stateSelector: extractPersistedCALFromState,
+    stateSelector: (state: State) => state.cryptoAssetsApi,
     save: saveCryptoAssetsCacheState,
     throttle: 1000,
     getChangesStats: cryptoAssetsNotEquals,
