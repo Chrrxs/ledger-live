@@ -499,10 +499,30 @@ export function usePTXCustomHandlers(manifest: WebviewProps["manifest"], account
 }
 
 export function createOpenInfoBottomSheetHandler(dispatch: Dispatch) {
-  return async (request: { params?: { title: string; message: string } }) => {
+  return async (request: { params?: { title: unknown; message: unknown } }) => {
     const { params } = request;
-    if (params) {
-      dispatch(makeSetEarnInfoBottomSheetAction(params));
+    if (!params) {
+      throw new Error("Missing params for custom.bottomSheet.info");
     }
+
+    const { title, message } = params;
+
+    if (
+      typeof title !== "string" ||
+      typeof message !== "string" ||
+      title.trim().length === 0 ||
+      message.trim().length === 0
+    ) {
+      throw new Error(
+        "Invalid params for custom.bottomSheet.info: expected non-empty string 'title' and 'message'.",
+      );
+    }
+
+    dispatch(
+      makeSetEarnInfoBottomSheetAction({
+        title,
+        message,
+      }),
+    );
   };
 }
