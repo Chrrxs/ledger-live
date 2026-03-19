@@ -56,7 +56,7 @@ describe("EarnInfoBottomSheet", () => {
     expect(getByTestId("queued-drawer-bottom-sheet")).toBeTruthy();
   });
 
-  it("passes isRequestingToBeOpened false when title and message are empty", () => {
+  it("passes isRequestingToBeOpened false when info bottom sheet state is undefined", () => {
     renderEarnInfoBottomSheet(undefined);
 
     expect(screen.getByTestId("is-requesting-to-be-opened")).toHaveTextContent("false");

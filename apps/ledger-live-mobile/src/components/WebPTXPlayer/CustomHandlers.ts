@@ -289,7 +289,7 @@ export function useCustomExchangeHandlers({
 
         return results;
       },
-      "custom.bottomSheet.info": createOpenEarnInfoBottomSheetHandler(dispatch),
+      "custom.bottomSheet.info": createOpenInfoBottomSheetHandler(dispatch),
     };
 
     return {
@@ -498,7 +498,7 @@ export function usePTXCustomHandlers(manifest: WebviewProps["manifest"], account
   return useCustomExchangeHandlers({ manifest, accounts, sendAppReady: sendEarnLiveAppReady });
 }
 
-export function createOpenEarnInfoBottomSheetHandler(dispatch: Dispatch) {
+export function createOpenInfoBottomSheetHandler(dispatch: Dispatch) {
   return async (request: { params?: { title: string; message: string } }) => {
     const { params } = request;
     if (params) {
