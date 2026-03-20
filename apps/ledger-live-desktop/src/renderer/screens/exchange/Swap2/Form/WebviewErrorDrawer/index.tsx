@@ -46,60 +46,50 @@ const ErrorDescription = styled(Text).attrs({
   user-select: text;
 `;
 
-const generateRandomString = (numberOfChars: number = 4): string => {
-  return times(numberOfChars, () => random(35).toString(36))
-    .join("")
-    .toUpperCase();
+type ContentConfig = {
+  titleKey: string;
+  descriptionKey: string;
+  getDescriptionParams?: () => Record<string, string>;
 };
 
-export default function WebviewErrorDrawer(error?: Error) {
-  const swapDefaultTrack = useGetSwapTrackingProperties();
-  let titleKey = "swap2.webviewErrorDrawer.title";
-  let descriptionKey = "swap2.webviewErrorDrawer.description";
-  let errorCodeSection = null;
+const MESSAGE_KEY_CONFIG: Record<string, ContentConfig> = {
+  WRONG_OR_EXPIRED_RATE_ID: {
+    titleKey: "errors.SwapRateExpiredError.title",
+    descriptionKey: "errors.SwapRateExpiredError.description",
+  },
+  TRANSACTION_CANNOT_BE_CREATED: {
+    titleKey: "errors.TransactionCannotBeCreated.title",
+    descriptionKey: "errors.TransactionCannotBeCreated.description",
+    getDescriptionParams: () => ({ randomCode: generateRandomString() }),
+  },
+  SWAP_QUOTE_LOW_LIQUIDITY: {
+    titleKey: "errors.SwapQuoteLowLiquidity.title",
+    descriptionKey: "errors.SwapQuoteLowLiquidity.description",
+  },
+};
+
+const DEFAULT_CONTENT: ContentConfig = {
+  titleKey: "swap2.webviewErrorDrawer.title",
+  descriptionKey: "swap2.webviewErrorDrawer.description",
+};
+
+/** Props type: drawer passes the error object (spread), so we accept Error or an error-like object. */
+export type WebviewErrorDrawerProps = Error | (Partial<Error> & { cause?: unknown });
+
+export default function WebviewErrorDrawer(error?: WebviewErrorDrawerProps) {
   const { t } = useTranslation();
+  const swapDefaultTrack = useGetSwapTrackingProperties();
+  const swapCode = getString(get(error, "cause.swapCode"));
+  const correlationId = getString(get(error, "cause.correlationId"));
+  const errorMessage = getString(get(error, "cause.message"));
+  const messageKey = getString(get(error, "cause.messageKey"));
 
-  const swapCode = get(error, "cause.swapCode");
-  const messageKey =
-    get(error, "cause.response.data.error.messageKey") || get(error, "cause.messageKey");
-
-  if (swapCode) {
-    if (swapCode === "swap010") {
-      errorCodeSection = <Trans i18nKey="errors.PayinExtraIdError.message" />;
-    } else {
-      errorCodeSection = (
-        <Trans
-          mr={2}
-          i18nKey="swap2.webviewErrorDrawer.code"
-          values={{
-            errorCode: swapCode,
-          }}
-        />
-      );
-    }
-  }
-
-  if (messageKey) {
-    switch (messageKey) {
-      case "WRONG_OR_EXPIRED_RATE_ID":
-        titleKey = "errors.SwapRateExpiredError.title";
-        descriptionKey = "errors.SwapRateExpiredError.description";
-        errorCodeSection = null;
-        break;
-      case "TRANSACTION_CANNOT_BE_CREATED":
-        titleKey = "errors.TransactionCannotBeCreated.title";
-        descriptionKey = t("errors.TransactionCannotBeCreated.description", {
-          randomCode: generateRandomString(),
-        });
-        errorCodeSection = null;
-        break;
-      case "SWAP_QUOTE_LOW_LIQUIDITY":
-        titleKey = "errors.SwapQuoteLowLiquidity.title";
-        descriptionKey = "errors.SwapQuoteLowLiquidity.description";
-        errorCodeSection = null;
-        break;
-    }
-  }
+  const content = (messageKey && MESSAGE_KEY_CONFIG[messageKey]) || DEFAULT_CONTENT;
+  const descriptionParams = content.getDescriptionParams?.();
+  const description = descriptionParams
+    ? t(content.descriptionKey, descriptionParams)
+    : content.descriptionKey;
+  const errorCodeSection = getErrorCodeSection(swapCode, messageKey, correlationId, errorMessage);
 
   return (
     <ContentBox>
@@ -116,13 +106,59 @@ export default function WebviewErrorDrawer(error?: Error) {
           </Box>
         </Logo>
         <ErrorTitle>
-          <Trans i18nKey={titleKey} />
+          <Trans i18nKey={content.titleKey} />
         </ErrorTitle>
         <ErrorDescription>
-          <Trans i18nKey={descriptionKey} />
+          {descriptionParams ? description : <Trans i18nKey={description} />}
           <div>{errorCodeSection} </div>
         </ErrorDescription>
       </Box>
     </ContentBox>
   );
+}
+
+function generateRandomString(numberOfChars: number = 4) {
+  return times(numberOfChars, () => random(35).toString(36))
+    .join("")
+    .toUpperCase();
+}
+
+function getSwapCodeBlock(swapCode: string | undefined) {
+  if (!swapCode) return null;
+
+  if (swapCode === "swap010") {
+    return <Trans i18nKey="errors.PayinExtraIdError.message" />;
+  }
+
+  return <Trans mr={2} i18nKey="swap2.webviewErrorDrawer.code" values={{ errorCode: swapCode }} />;
+}
+
+function getErrorCodeSection(
+  swapCode: string | undefined,
+  messageKey: string | undefined,
+  correlationId: string | undefined,
+  errorMessage: string | undefined,
+) {
+  if (messageKey) return null;
+
+  const swapCodeBlock = getSwapCodeBlock(swapCode);
+
+  const correlationIdBlock = correlationId && (
+    <Trans mr={2} i18nKey="swap2.webviewErrorDrawer.correlationId" values={{ correlationId }} />
+  );
+  const errorMessageBlock = errorMessage && (
+    <Trans mr={2} i18nKey="swap2.webviewErrorDrawer.message" values={{ message: errorMessage }} />
+  );
+
+  return (
+    <>
+      {swapCodeBlock}
+      {correlationIdBlock}
+      {errorMessageBlock}
+    </>
+  );
+}
+
+function getString(value: unknown): string | undefined {
+  return typeof value === "string" ? value : undefined;
 }
