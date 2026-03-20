@@ -95,6 +95,19 @@ describe("listOperations", () => {
     );
   });
 
+  it("should forward includeInternalTxs option to fetchTronAccountTxs", async () => {
+    (fetchTronAccountTxs as jest.Mock).mockResolvedValue([]);
+
+    await listOperations(mockAddress, { ...defaultOptions, includeInternalTxs: true });
+
+    expect(fetchTronAccountTxs).toHaveBeenCalledWith(
+      mockAddress,
+      expect.any(Function),
+      {},
+      expect.objectContaining({ includeInternalTxs: true }),
+    );
+  });
+
   it("should fetch blocks for unique heights and cache them", async () => {
     const mockBlock0 = { height: 0, hash: "hash0", time: mockBlockTime };
     const mockBlock100 = { height: 100, hash: "hash100", time: new Date("2023-01-01T01:00:00Z") };
