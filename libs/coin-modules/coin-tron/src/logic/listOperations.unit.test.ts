@@ -32,6 +32,7 @@ describe("listOperations", () => {
     minTimestamp: mockBlockTimestamp,
     hintGlobalLimit: 1000,
     order: "desc",
+    includeInternalTxs: false,
   };
 
   it("should fetch transactions and return operations", async () => {

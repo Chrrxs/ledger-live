@@ -519,12 +519,15 @@ export type FetchParams = {
   hintGlobalLimit?: number;
   minTimestamp: number;
   order: "asc" | "desc";
+  /** Include transactions with internal_transactions (for Alpaca API use) */
+  includeInternalTxs?: boolean;
 };
 
 export const defaultFetchParams: FetchParams = {
   limitPerCall: 100,
   minTimestamp: 0,
   order: "desc",
+  includeInternalTxs: false,
 } as const;
 
 export async function fetchTronAccountTxs(
@@ -548,18 +551,15 @@ export async function fetchTronAccountTxs(
   )
     .filter(isTransactionTronAPI)
     .filter(tx => {
-      // custom smart contract tx has internal txs
       const hasInternalTxs =
         tx.txID && tx.internal_transactions && tx.internal_transactions.length > 0;
-      // and also a duplicated malformed tx that we have to ignore
       const isDuplicated = tx.tx_id;
 
-      if (hasInternalTxs) {
-        // log once
+      if (hasInternalTxs && !params.includeInternalTxs) {
         log("tron-error", `unsupported transaction ${tx.txID}`);
       }
 
-      return !isDuplicated && !hasInternalTxs;
+      return !isDuplicated && (params.includeInternalTxs || !hasInternalTxs);
     })
     .map(tx => formatTrongridTxResponse(tx));
 

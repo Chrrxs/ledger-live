@@ -17,12 +17,14 @@ export type Options = {
   softLimit: number;
   minHeight: number;
   order: "asc" | "desc";
+  includeInternalTxs?: boolean;
 };
 
 export const defaultOptions: Options = {
   softLimit: 1000,
   minHeight: 0,
   order: "desc",
+  includeInternalTxs: false,
 } as const;
 
 export async function listOperations(
@@ -36,11 +38,13 @@ export async function listOperations(
 
   const block = await getBlock(minHeight);
   const minTimestamp = block.time?.getTime() ?? defaultFetchParams.minTimestamp;
+  const includeInternalTxs = options?.includeInternalTxs ?? defaultOptions.includeInternalTxs;
   const fetchParams = {
     ...defaultFetchParams,
     minTimestamp: minTimestamp,
     order: order,
     hintGlobalLimit: softLimit,
+    includeInternalTxs: includeInternalTxs,
   };
 
   // under the hood, the network fetches native transactions and trc20 transactions separately

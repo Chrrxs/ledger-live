@@ -89,6 +89,7 @@ async function listOperations(
     softLimit: 200,
     minHeight: minHeight,
     order: order || "asc",
+    includeInternalTxs: true,
   } as const;
   const [items, next] = await logicListOperations(address, options);
   return { items, next: next || undefined };
