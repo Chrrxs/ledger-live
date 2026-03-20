@@ -25,8 +25,8 @@ catalogs:
       specifier: 1.12.0
       version: 1.12.0
     '@ledgerhq/device-signer-kit-hyperliquid':
-      specifier: 1.0.1
-      version: 1.0.1
+      specifier: 0.0.0-hyperliquid-20260320152056
+      version: 0.0.0-hyperliquid-20260320152056
     '@ledgerhq/device-signer-kit-solana':
       specifier: 1.7.1
       version: 1.7.1
@@ -10148,7 +10148,7 @@ importers:
         version: 1.2.0(rxjs@7.8.2)
       '@ledgerhq/device-signer-kit-hyperliquid':
         specifier: 'catalog:'
-        version: 1.0.1(@ledgerhq/device-management-kit@1.2.0(rxjs@7.8.2))
+        version: 0.0.0-hyperliquid-20260320152056(@ledgerhq/device-management-kit@1.2.0(rxjs@7.8.2))
       '@ledgerhq/devices':
         specifier: workspace:*
         version: link:../ledgerjs/packages/devices
@@ -15486,10 +15486,10 @@ packages:
       '@ledgerhq/context-module': 1.15.0
       '@ledgerhq/device-management-kit': ^1.2.0
 
-  '@ledgerhq/device-signer-kit-hyperliquid@1.0.1':
-    resolution: {integrity: sha512-rp4sepeSzu9t+RsSpz3GVBi2ZIgtGwTgbmex3zg1x2BUkE147r1XwHPQraO5aDArRUTUYj+TVkn3K1peNkGK7A==}
+  '@ledgerhq/device-signer-kit-hyperliquid@0.0.0-hyperliquid-20260320152056':
+    resolution: {integrity: sha512-vU6iGaQpoicm87JrmEYnh+gRdb3mw+TWDZmihi5bCxZQHfqDLDFSx+D+nJni135sIpjRfbvunPHaddYNltS8RQ==}
     peerDependencies:
-      '@ledgerhq/device-management-kit': ^1.2.0
+      '@ledgerhq/device-management-kit': 0.0.0-hyperliquid-20260320152056
 
   '@ledgerhq/device-signer-kit-solana@1.7.1':
     resolution: {integrity: sha512-VmaWZSPW+9/ISrEsJwhWRT4trVv3kPlGWW6EnYVX54ttuaGCaxducS7QnL2CeYPfegtGSt7LP1gUIzbe/RQy2g==}
@@ -15635,6 +15635,11 @@ packages:
     resolution: {integrity: sha512-ct6OSX5ExBn69pJ3cSBygBJ3SE4DJXV+TCLerqyI+iyO/0L1Mgf0LRmNeSXlFrHXQmmuPw18BISvQA+5J2Cp0w==}
     peerDependencies:
       react: 19.0.0
+
+  '@ledgerhq/signer-utils@0.0.0-hyperliquid-20260320152056':
+    resolution: {integrity: sha512-16CLbRIG+6CYt1V87fTbmo4fdYCT9A1ox8i33wHnFyxWifiT2nxANeX202bhb/Ze2MKqYPV0hwiumLig9Ll15w==}
+    peerDependencies:
+      '@ledgerhq/device-management-kit': 0.0.0-hyperliquid-20260320152056
 
   '@ledgerhq/signer-utils@1.1.3':
     resolution: {integrity: sha512-3Y1ove1TyMVuCTKxM1eB9QMXpmrnYVjRc0fEPr5F+I6YJ0DX/yRc+t38ZFJw6m/IkVl8NN1TtmDyaFWJb+xXnQ==}
@@ -42523,11 +42528,11 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  '@ledgerhq/device-signer-kit-hyperliquid@1.0.1(@ledgerhq/device-management-kit@1.2.0(rxjs@7.8.2))':
+  '@ledgerhq/device-signer-kit-hyperliquid@0.0.0-hyperliquid-20260320152056(@ledgerhq/device-management-kit@1.2.0(rxjs@7.8.2))':
     dependencies:
       '@ledgerhq/context-module': 1.15.0(@ledgerhq/device-management-kit@1.2.0(rxjs@7.8.2))
       '@ledgerhq/device-management-kit': 1.2.0(rxjs@7.8.2)
-      '@ledgerhq/signer-utils': 1.1.3(@ledgerhq/device-management-kit@1.2.0(rxjs@7.8.2))
+      '@ledgerhq/signer-utils': 0.0.0-hyperliquid-20260320152056(@ledgerhq/device-management-kit@1.2.0(rxjs@7.8.2))
       inversify: 7.5.1(reflect-metadata@0.2.2)
       purify-ts: 2.1.0
       reflect-metadata: 0.2.2
@@ -42788,6 +42793,11 @@ snapshots:
       clsx: 2.1.1
       react: 19.0.0
       tailwind-merge: 2.6.0
+
+  '@ledgerhq/signer-utils@0.0.0-hyperliquid-20260320152056(@ledgerhq/device-management-kit@1.2.0(rxjs@7.8.2))':
+    dependencies:
+      '@ledgerhq/device-management-kit': 1.2.0(rxjs@7.8.2)
+      semver: 7.7.2
 
   '@ledgerhq/signer-utils@1.1.3(@ledgerhq/device-management-kit@1.2.0(rxjs@7.8.2))':
     dependencies:
