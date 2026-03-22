@@ -37,3 +37,7 @@ export const FEE_CURRENCY_OPTIONS: {
     contractAddress: "0xcebA9300f2b948710d2653dD7B07f33A8B32118C",
   },
 ] as const;
+
+/** O(1) lookup of fee currency options by contract address. `null` key → native CELO. */
+export const FEE_CURRENCY_BY_CONTRACT: Map<string | null, (typeof FEE_CURRENCY_OPTIONS)[number]> =
+  new Map(FEE_CURRENCY_OPTIONS.map(option => [option.contractAddress as string | null, option]));

@@ -4,9 +4,9 @@ import Box from "~/renderer/components/Box";
 import Label from "~/renderer/components/Label";
 import { CeloFamily } from "./types";
 import SelectAccount from "~/renderer/components/SelectAccount";
-import { Account, AccountLike, type TokenAccount } from "@ledgerhq/types-live";
+import { AccountLike, type TokenAccount } from "@ledgerhq/types-live";
 import { findSubAccountById, isTokenAccount } from "@ledgerhq/ledger-wallet-framework/account";
-import { FEE_CURRENCY_OPTIONS } from "@ledgerhq/live-common/families/celo/logic";
+import { FEE_CURRENCY_BY_CONTRACT } from "@ledgerhq/live-common/families/celo/logic";
 
 const Root: NonNullable<CeloFamily["sendRecipientFields"]>["component"] = ({
   transaction,
@@ -18,9 +18,14 @@ const Root: NonNullable<CeloFamily["sendRecipientFields"]>["component"] = ({
   );
 
   const accountFilter = useMemo(
-    () => (acc: Account) => {
-      return (
-        acc.currency.family.toUpperCase() === "CELO" && acc.freshAddress === account.freshAddress
+    () => (acc: AccountLike) => {
+      // Sub-accounts: only show tokens that are supported fee currencies
+      if (isTokenAccount(acc)) {
+        return FEE_CURRENCY_BY_CONTRACT.has(acc.token.contractAddress);
+      }
+
+      return !(
+        acc.currency.family.toUpperCase() !== "CELO" || acc.freshAddress !== account.freshAddress
       );
     },
     [account],
@@ -42,10 +47,7 @@ const Root: NonNullable<CeloFamily["sendRecipientFields"]>["component"] = ({
         feeCurrencyAccount = feeAccount;
       }
 
-      // Find matching option by contract address
-      const matchedOption = FEE_CURRENCY_OPTIONS.find(
-        option => option.contractAddress === contractAddress,
-      );
+      const matchedOption = FEE_CURRENCY_BY_CONTRACT.get(contractAddress);
 
       // Use adapterAddress if present, otherwise use contractAddress
       const feeCurrency = matchedOption?.adapterAddress || matchedOption?.contractAddress || null;
