@@ -1,5 +1,4 @@
 ---
-"@ledgerhq/types-live": minor
 "@ledgerhq/coin-celo": minor
 ---
 

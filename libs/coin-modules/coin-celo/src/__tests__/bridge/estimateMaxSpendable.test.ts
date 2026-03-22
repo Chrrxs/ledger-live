@@ -11,7 +11,10 @@ import {
   usdcTokenAccount,
 } from "../../bridge/fixtures";
 
-jest.mock("../../bridge/getFeesForTransaction", async () => 12);
+jest.mock("../../bridge/getFeesForTransaction", () => ({
+  __esModule: true,
+  default: jest.fn().mockResolvedValue(new BigNumber(12)),
+}));
 
 const voteMock = jest.fn(() => ({
   txo: {
@@ -83,6 +86,7 @@ jest.mock("../../network/sdk", () => {
             },
           })),
         })),
+        getGoldToken: jest.fn(async () => ({ address: "gold_token_address" })),
       },
       connection: {
         chainId: jest.fn(),
@@ -136,14 +140,16 @@ describe("estimateMaxSpendable", () => {
     expect(maximumAmount).toEqual(BigNumber(212));
   });
 
-  it("accounts for fees when paying in same currency (native CELO)", async () => {
+  it("subtracts fees when paying in native CELO", async () => {
+    // A valid Celo address is required so prepareTransaction doesn't early-return
+    // before calling getFeesForTransaction (which is mocked to return BigNumber(12)).
+    const validRecipient = "0x0000000000000000000000000000000000000001";
     const maximumAmount = await estimateMaxSpendable({
       account: { ...accountFixture, balance: BigNumber(100), spendableBalance: BigNumber(100) },
-      transaction: transactionFixture,
+      transaction: { ...transactionFixture, recipient: validRecipient },
     });
-    // When paying fees in CELO, max spendable is balance (fees are paid from the balance)
-    // Note: The mock returns 12 for fees, but logic returns full balance for native currency
-    expect(maximumAmount).toEqual(BigNumber(100));
+    // Fees are mocked to BigNumber(12), so max spendable = 100 - 12 = 88
+    expect(maximumAmount).toEqual(BigNumber(88));
   });
 
   it("subtracts fees when sending token and paying fees in the same token", async () => {
@@ -164,14 +170,13 @@ describe("estimateMaxSpendable", () => {
       account: accountWithUsdcSubAccount,
       transaction: {
         ...usdcTransactionWithSameTokenFeeFixture,
-        fees: BigNumber(50000000000000), // 50 USDC fee in 18 decimals (CELO native format)
+        fees: BigNumber(50000000000000), // 0.00005 USDC: 50_000_000_000_000 in 18-decimal units = 50 in 6-decimal units
       },
     });
 
-    // The result demonstrates fee subtraction is working correctly
-    // Balance: 1000000000 (1000 USDC with 6 decimals)
-    // Fee: 50000000000000 (50 USDC in 18 decimals = 0.00005 in 18-decimal units)
-    // Result: balance properly reduced by fees
+    // Balance: 1_000_000_000 (1000 USDC, 6 decimals)
+    // Fee:    50_000_000_000_000 (18-decimal representation) → 50 base units (6-decimal)
+    // Result: 1_000_000_000 - 50 = 999_999_950
     expect(maximumAmount).toEqual(BigNumber(999999950));
   });
 });
