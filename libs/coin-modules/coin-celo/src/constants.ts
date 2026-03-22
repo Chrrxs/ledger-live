@@ -16,7 +16,11 @@ export const MIN_GAS_FOR_NATIVE_TRANSFER = 21000;
 
 export const MAX_FEES_THRESHOLD_MULTIPLIER = 4;
 
-export const FEE_CURRENCY_OPTIONS = [
+export const FEE_CURRENCY_OPTIONS: {
+  name: string;
+  contractAddress: `0x${string}` | null;
+  adapterAddress: `0x${string}` | null;
+}[] = [
   {
     name: "CELO",
     contractAddress: null,

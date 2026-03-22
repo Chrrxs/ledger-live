@@ -23,7 +23,7 @@ const Root: NonNullable<CeloFamily["sendRecipientFields"]>["component"] = ({
         acc.currency.family.toUpperCase() === "CELO" && acc.freshAddress === account.freshAddress
       );
     },
-    [],
+    [account],
   );
 
   const onChangeAccount = useMemo(() => {
@@ -48,10 +48,8 @@ const Root: NonNullable<CeloFamily["sendRecipientFields"]>["component"] = ({
       );
 
       // Use adapterAddress if present, otherwise use contractAddress
-      const feeCurrency =
-        ((matchedOption?.adapterAddress || matchedOption?.contractAddress) as "0x${string}") ||
-        null;
-      const feeCurrencyUnwrapped = (matchedOption?.contractAddress as "0x${string}") || null;
+      const feeCurrency = matchedOption?.adapterAddress || matchedOption?.contractAddress || null;
+      const feeCurrencyUnwrapped = matchedOption?.contractAddress || null;
 
       onChange({
         ...transaction,
@@ -83,7 +81,5 @@ const Root: NonNullable<CeloFamily["sendRecipientFields"]>["component"] = ({
 
 export default {
   component: Root,
-  // Transaction is used here to prevent user to forward
-  // if fee currency selection is incomplete
-  fields: ["feeCurrency", "transaction"],
+  fields: ["feeCurrency"],
 };
