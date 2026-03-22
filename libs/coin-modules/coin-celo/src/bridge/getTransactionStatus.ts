@@ -69,8 +69,8 @@ export const getTransactionStatus: AccountBridge<
     const revoke = getVote(account, transaction.recipient, transaction.index);
     if (revoke?.amount) amount = revoke.amount;
   } else if (useAllAmount) {
-    amount = isTokenTransaction
-      ? sameTokenAsFee
+    if (isTokenTransaction) {
+      amount = sameTokenAsFee
         ? convertNumberDecimals(
             normalizeAndSubtract(
               tokenAccount.spendableBalance,
@@ -79,8 +79,10 @@ export const getTransactionStatus: AccountBridge<
             ),
             tokenAccount?.token.units[0].magnitude,
           )
-        : tokenAccount.spendableBalance
-      : totalSpendableBalance.minus(estimatedFees);
+        : tokenAccount.spendableBalance;
+    } else {
+      amount = totalSpendableBalance.minus(estimatedFees);
+    }
   } else {
     amount = new BigNumber(transaction.amount);
   }
@@ -122,9 +124,8 @@ export const getTransactionStatus: AccountBridge<
     const balanceToCheck =
       isTokenTransaction && tokenAccount ? tokenAccount.spendableBalance : totalSpendableBalance;
 
-    if (!errors.amount && sameTokenAsFee && totalSpent.gt(balanceToCheck)) {
-      errors.amount = new NotEnoughBalance();
-    } else if (!errors.amount && !sameTokenAsFee && amount.gt(balanceToCheck)) {
+    const amountToCheck = sameTokenAsFee ? totalSpent : amount;
+    if (!errors.amount && amountToCheck.gt(balanceToCheck)) {
       errors.amount = new NotEnoughBalance();
     }
 
