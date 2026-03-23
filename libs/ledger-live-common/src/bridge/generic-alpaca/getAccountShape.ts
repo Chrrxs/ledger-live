@@ -302,7 +302,15 @@ export function genericGetAccountShape(network: string, kind: string): GetAccoun
     const allTokenAssetsBalances = balanceRes.filter(b => b.asset.type !== "native");
     const nativeBalance = BigInt(nativeAsset?.value ?? "0");
 
-    const spendableBalance = BigInt(nativeBalance - BigInt(nativeAsset?.locked ?? "0"));
+    const stakingRes = balanceRes.filter(b => b.stake !== undefined && b.stake.state === "active");
+    const stakingBalance = stakingRes.reduce(
+      (acc, b) => acc.plus(BigNumber(b.value.toString() ?? 0)),
+      new BigNumber(0),
+    );
+
+    const spendableBalance = BigInt(
+      nativeBalance - BigInt(nativeAsset?.locked ?? "0") - BigInt(stakingBalance.toString()),
+    );
 
     // Normalize pre-alpaca operations to the new accountId to keep UI rendering consistent
     const oldOps = ((initialAccount?.operations || []) as OperationCommon[]).map(op =>
