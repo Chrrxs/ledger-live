@@ -6,16 +6,22 @@ import {
   BellNotification,
   Settings,
   Warning,
+  Clock
 } from "@ledgerhq/lumen-ui-rnative/symbols";
-import { CustomTopBar, TopBarActionIcon } from "LLM/components/CustomTopBar";
+import {
+  CustomTopBar,
+  TopBarActionIcon,
+  useMyLedgerTopBarAction,
+} from "LLM/components/CustomTopBar";
 import { ICON_SIZE } from "LLM/components/TopBar/const";
 import { SyncErrorBottomSheet } from "../components/SyncErrorBottomSheet";
-
+import { useWalletFeaturesConfig } from "@ledgerhq/live-common/featureFlags/walletFeaturesConfig/useWalletFeaturesConfig";
 type TopBarViewProps = {
   onMyLedgerPress: () => void;
   onDiscoverPress: () => void;
   onNotificationsPress: () => void;
   onSettingsPress: () => void;
+  onTransactionHistoryPress: () => void;
   hasUnreadNotifications: boolean;
   hasAccounts: boolean;
   isSyncError: boolean;
@@ -32,6 +38,7 @@ export function TopBarView({
   onDiscoverPress,
   onNotificationsPress,
   onSettingsPress,
+  onTransactionHistoryPress,
   hasUnreadNotifications,
   hasAccounts,
   isSyncError,
@@ -42,6 +49,9 @@ export function TopBarView({
   openSyncDrawer,
   closeSyncDrawer,
 }: Readonly<TopBarViewProps>) {
+  const { shouldDisplayOperationsList } = useWalletFeaturesConfig("mobile");
+  const myLedgerAction = useMyLedgerTopBarAction(onMyLedgerPress);
+
   const notificationIcon = useCallback<
     NonNullable<React.ComponentProps<typeof IconButton>["icon"]>
   >(
@@ -57,15 +67,26 @@ export function TopBarView({
     [],
   );
 
+  const discoverIcon = useMemo<TopBarActionIcon>(
+    () => ({
+      id: "discover",
+      icon: Compass,
+      callback: onDiscoverPress,
+      testID: "topbar-discover",
+      accessibilityLabel: "Discover",
+    }),
+    [onDiscoverPress],
+  );
+
+  const leadingIcons = useMemo(
+    () =>
+      shouldDisplayOperationsList ? [myLedgerAction, discoverIcon] : [myLedgerAction],
+    [discoverIcon, myLedgerAction, shouldDisplayOperationsList],
+  );
+
   const baseIcons = useMemo<TopBarActionIcon[]>(
     () => [
-      {
-        id: "discover",
-        icon: Compass,
-        callback: onDiscoverPress,
-        testID: "topbar-discover",
-        accessibilityLabel: "Discover",
-      },
+      ...(!shouldDisplayOperationsList ? [discoverIcon] : []),
       {
         id: "notifications",
         icon: notificationIcon,
@@ -73,6 +94,13 @@ export function TopBarView({
         testID: "topbar-notifications",
         accessibilityLabel: "Notifications",
       },
+      ...(shouldDisplayOperationsList ? [{
+        id: "transaction-history",
+        icon: Clock,
+        callback: onTransactionHistoryPress,
+        testID: "topbar-transaction-history",
+        accessibilityLabel: "Transaction History",
+      }] : []),
       {
         id: "settings",
         icon: Settings,
@@ -81,10 +109,17 @@ export function TopBarView({
         accessibilityLabel: "Settings",
       },
     ],
-    [notificationIcon, onDiscoverPress, onNotificationsPress, onSettingsPress],
+    [
+      discoverIcon,
+      notificationIcon,
+      onNotificationsPress,
+      onSettingsPress,
+      onTransactionHistoryPress,
+      shouldDisplayOperationsList,
+    ],
   );
 
-  const customIcons = useMemo(() => {
+  const trailingIcons = useMemo(() => {
     const shouldShowSyncStatus = hasAccounts && isSyncError;
 
     if (!shouldShowSyncStatus) {
@@ -113,7 +148,7 @@ export function TopBarView({
 
   return (
     <>
-      <CustomTopBar onMyLedgerPress={onMyLedgerPress} customIcons={customIcons} />
+      <CustomTopBar leadingIcons={leadingIcons} trailingIcons={trailingIcons} />
 
       <SyncErrorBottomSheet
         isOpen={isSyncDrawerOpen}
