@@ -268,3 +268,74 @@ export function getCurrencyForAccount(account: AccountLike): CryptoOrTokenCurren
       return account.token;
   }
 }
+
+// Staking related types
+export type StakingDelegationStatus =
+  | "bonded" //  in the active set that generates rewards
+  | "unbonding" // doesn't generate rewards. means the validator has been removed from the active set, but has its voting power "frozen" in case they misbehaved (just like a delegator undelegating). This last 21 days
+  | "unbonded";
+
+export type StakingDelegation = {
+  validatorAddress: string;
+  amount: BigNumber;
+  pendingRewards: BigNumber;
+  status: StakingDelegationStatus;
+};
+
+export type StakingRedelegation = {
+  validatorSrcAddress: string;
+  validatorDstAddress: string;
+  amount: BigNumber;
+  completionDate: Date;
+};
+
+export type StakingUnbonding = {
+  validatorAddress: string;
+  amount: BigNumber;
+  completionDate: Date;
+};
+
+export type StakingResources = {
+  delegations: StakingDelegation[];
+  redelegations: StakingRedelegation[];
+  unbondings: StakingUnbonding[];
+  delegatedBalance: BigNumber;
+  pendingRewardsBalance: BigNumber;
+  unbondingBalance: BigNumber;
+  sequence: number;
+};
+
+export type StakingDelegationInfo = {
+  address: string;
+  amount: BigNumber;
+};
+
+export type StakingDelegationRaw = {
+  validatorAddress: string;
+  amount: string;
+  pendingRewards: string;
+  status: StakingDelegationStatus;
+};
+
+export type StakingUnbondingRaw = {
+  validatorAddress: string;
+  amount: string;
+  completionDate: string;
+};
+
+export type StakingRedelegationRaw = {
+  validatorSrcAddress: string;
+  validatorDstAddress: string;
+  amount: string;
+  completionDate: string;
+};
+
+export type StakingResourcesRaw = {
+  delegations: StakingDelegationRaw[];
+  redelegations: StakingRedelegationRaw[];
+  unbondings: StakingUnbondingRaw[];
+  delegatedBalance: string;
+  pendingRewardsBalance: string;
+  unbondingBalance: string;
+  sequence: number;
+};

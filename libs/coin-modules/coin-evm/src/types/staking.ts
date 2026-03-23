@@ -1,5 +1,16 @@
 import type { Stake } from "@ledgerhq/coin-framework/api/types";
 import type { CryptoCurrency } from "@ledgerhq/types-cryptoassets";
+import type {
+  Account,
+  AccountRaw,
+  OperationExtra,
+  StakingDelegation,
+  StakingRedelegation,
+  StakingResources,
+  StakingResourcesRaw,
+  StakingUnbonding,
+} from "@ledgerhq/types-live";
+import type { BigNumber } from "bignumber.js";
 
 export type StakingOperation =
   | "delegate"
@@ -71,3 +82,108 @@ export interface EncodeStakingDataParams {
   config: StakingContractConfig;
   params: unknown[];
 }
+
+// NB this must be serializable (no Date, no BigNumber)
+export type StakingValidatorItem = {
+  validatorAddress: string;
+  name: string;
+  votingPower: number;
+  // value from 0.0 to 1.0 (normalized percentage)
+  commission: number;
+  // value from 0.0 to 1.0 (normalized percentage)
+  estimatedYearlyRewardsRate: number; // value from 0.0 to 1.0 (normalized percentage)
+  tokens: number;
+};
+// by convention preload would return a Promise of StakingPreloadData
+export type StakingPreloadData = {
+  validators: StakingValidatorItem[];
+};
+
+export type StakingLikeNetworkInfo = {
+  family: string;
+  fees: BigNumber;
+};
+
+export type StakingLikeNetworkInfoRaw = {
+  family: string;
+  fees: string;
+};
+
+export type StakingOperationExtra = OperationExtra & {
+  validators?: StakingDelegationInfo[];
+  validator?: StakingDelegationInfo;
+  sourceValidator?: string;
+};
+
+export function isStakingOperationExtra(op: OperationExtra): op is StakingOperationExtra {
+  return (
+    op !== null &&
+    typeof op === "object" &&
+    ("validators" in op || "validator" in op || "sourceValidator" in op)
+  );
+}
+
+// export type StakingOperationExtraRaw = OperationExtraRaw & {
+//   validators?: StakingDelegationInfoRaw[];
+//   validator?: StakingDelegationInfoRaw;
+//   sourceValidator?: string;
+// };
+
+// export function isStakingOperationExtraRaw(op: OperationExtraRaw): op is StakingOperationExtraRaw {
+//   return (
+//     op !== null &&
+//     typeof op === "object" &&
+//     ("validators" in op || "validator" in op || "sourceValidator" in op)
+//   );
+// }
+
+export type StakingDelegationInfo = {
+  address: string;
+  amount: BigNumber;
+};
+
+export type StakingDelegationInfoRaw = {
+  address: string;
+  amount: string;
+};
+
+export type StakingMappedDelegation = StakingDelegation & {
+  formattedAmount: string;
+  formattedPendingRewards: string;
+  rank: number;
+  validator: StakingValidatorItem | null | undefined;
+};
+
+export type StakingMappedUnbonding = StakingUnbonding & {
+  formattedAmount: string;
+  validator: StakingValidatorItem | null | undefined;
+};
+
+export type StakingMappedRedelegation = StakingRedelegation & {
+  formattedAmount: string;
+  validatorSrc: StakingValidatorItem | null | undefined;
+  validatorDst: StakingValidatorItem | null | undefined;
+};
+
+export type StakingMappedDelegationInfo = StakingDelegationInfo & {
+  validator: StakingValidatorItem | null | undefined;
+  formattedAmount: string;
+};
+
+export type StakingMappedValidator = {
+  rank: number;
+  validator: StakingValidatorItem;
+};
+
+export type StakingSearchFilter = (
+  query: string,
+) => (delegation: StakingMappedDelegation | StakingMappedValidator) => boolean;
+
+export function isStakingAccount(account: Account): account is StakingAccount {
+  return "StakingResources" in account;
+}
+export type StakingAccount = Account & { StakingResources: StakingResources };
+
+export type StakingAccountRaw = AccountRaw & {
+  StakingResources: StakingResourcesRaw;
+};
