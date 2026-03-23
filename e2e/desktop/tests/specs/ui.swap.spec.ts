@@ -13,6 +13,18 @@ import { liveDataWithAddressCommand } from "tests/utils/cliCommandsUtils";
 
 const exchangeAppInfo: AppInfos = AppInfos.EXCHANGE;
 const feedbackFormUrl = "https://form.typeform.com/to/FIHc3fk2#source=desktop";
+const swapUiTags = [
+  "@NanoSP",
+  "@LNS",
+  "@NanoX",
+  "@Stax",
+  "@Flex",
+  "@NanoGen5",
+  "@ethereum",
+  "@family-evm",
+  "@bitcoin",
+  "@family-bitcoin",
+];
 
 const kycFromAccount = Account.BTC_NATIVE_SEGWIT_1;
 const kycToAccount = Account.ETH_1;
@@ -120,6 +132,7 @@ test.describe("Swap - Changelly KYC warning banner", () => {
   test(
     "shows Changelly AML/KYC warning in confirmation drawer",
     {
+      tag: swapUiTags,
       annotation: {
         type: "TMS",
         description: kycBannerXrayTicket,
@@ -146,6 +159,7 @@ test.describe("Swap - Feedback links", () => {
   test(
     "opens the feedback form from the swap footer",
     {
+      tag: swapUiTags,
       annotation: {
         type: "TMS",
         description: feedbackLinkXrayTicket,
@@ -164,6 +178,7 @@ test.describe("Swap - Feedback links", () => {
   test(
     "opens the feedback form from the Changelly success drawer",
     {
+      tag: swapUiTags,
       annotation: {
         type: "TMS",
         description: feedbackLinkXrayTicket,
