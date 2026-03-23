@@ -31,7 +31,8 @@
     "coverage": "jest --coverage"
   },
   "dependencies": {
-    "uuid": "^9.0.0"
+    "uuid": "^9.0.0",
+    "xstate": "catalog:"
   },
   "devDependencies": {
     "@ledgerhq/device-management-kit": "catalog:",
@@ -52,7 +53,8 @@
     "@ledgerhq/client-ids": "workspace:^",
     "@ledgerhq/types-devices": "workspace:^",
     "react": "catalog:",
-    "rxjs": "catalog:"
+    "rxjs": "catalog:",
+    "xstate": "catalog:"
   },
   "exports": {
     ".": {
