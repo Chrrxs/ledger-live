@@ -20,7 +20,7 @@ export function EarnInfoBottomSheet() {
 
   const onLinkPress = () => {
     if (linkHref) {
-      void Linking.openURL(linkHref);
+      Linking.openURL(linkHref);
     }
   };
 
