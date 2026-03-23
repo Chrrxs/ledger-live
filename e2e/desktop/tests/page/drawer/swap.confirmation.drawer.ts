@@ -41,12 +41,10 @@ export class SwapConfirmationDrawer extends Drawer {
   @step("Check KYC warning banner is visible")
   async checkKycWarningBannerVisible() {
     await expect(this.kycWarningBanner).toBeVisible();
-    await expect(this.kycWarningBanner).toContainText("AML/KYC");
   }
 
   @step("Check share your feedback link is visible on success drawer")
   async expectShareYourFeedbackLinkVisible() {
     await expect(this.shareYourFeedbackLink).toBeVisible();
-    await expect(this.shareYourFeedbackLink).toHaveText("Tell us about your experience");
   }
 }

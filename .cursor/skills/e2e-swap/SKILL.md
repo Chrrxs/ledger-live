@@ -8,12 +8,14 @@ description: Write or update Swap E2E tests for Ledger Live Desktop (Playwright)
 ## Use this skill when
 
 - Updating swap tests in `e2e/desktop` or `e2e/mobile`.
-- Refactoring swap page objects or moving assertions out of specs.
+- Refactoring swap page objects or moving reusable flow logic out of specs.
 - Fixing PR review comments about dead code, selector ownership, brittle amounts, or multi-step approval assertions.
 
 ## Current source of truth
 
 - Desktop specs: `e2e/desktop/tests/specs/*swap*.spec.ts`
+- Desktop swap shared utils:
+  - `e2e/desktop/tests/utils/swapUtils.ts`
 - Desktop page objects:
   - `e2e/desktop/tests/page/swap.page.ts`
   - `e2e/desktop/tests/page/drawer/swap.confirmation.drawer.ts`
@@ -38,8 +40,9 @@ description: Write or update Swap E2E tests for Ledger Live Desktop (Playwright)
 ## Implementation rules
 
 - Keep selectors centralized in page objects, not inline in specs.
+- Do not define reusable workflow methods in spec files. Put them in page objects (for atomic UI actions) or shared utils (for multi-step flows).
 - Remove dead methods/fields quickly; do not keep unused helpers.
-- Reuse existing provider helpers (`selectSpecificProvider`) before adding new variants.
+- Reuse existing provider helper `selectSpecificProvider(...)` before adding new variants.
 - Prefer runtime UI assertions over cross-repo filesystem assertions.
 - For fragile swap amounts, fetch minimum dynamically with:
   - `app.swap.getMinimumAmount(...)` (desktop)
@@ -49,12 +52,17 @@ description: Write or update Swap E2E tests for Ledger Live Desktop (Playwright)
 
 - Feedback link assertions should use page objects:
   - `app.swap.expectFooterShareYourFeedbackLinkHref(electronApp, expectedHref)`
-  - `app.swapDrawer.expectShareYourFeedbackLinkHref(expectedHref)`
+  - `app.swapDrawer.expectShareYourFeedbackLinkVisible()`
 - Insufficient funds banner assertion:
   - `app.swap.checkInsufficientFundsBannerVisible(electronApp)`
+- Current Changelly UI swap pattern:
+  - `performSwapUntilQuoteSelectionStep(...)`
+  - `app.swap.selectSpecificProvider(Provider.CHANGELLY, electronApp)`
+  - `const amountToSend = await app.swap.getAmountToSend(electronApp)` (only when needed by follow-up assertions)
 - Avoid reintroducing removed generic/dead helpers:
   - `checkBannerVisibility(...)` (removed)
   - `verifyContinueButtonVisible()` in desktop swap page (removed)
+  - `selectProviderQuoteWithRetry(...)` in swap utils (removed)
 
 ## Mobile patterns (current API)
 
@@ -78,6 +86,10 @@ Run validation for the impacted E2E package(s), not the whole monorepo:
 - Mobile:
   - `pnpm --filter ledger-live-mobile-e2e-tests typecheck`
   - Run targeted Detox tests for changed swap specs when environment allows.
+
+Validation workflow notes:
+- Reuse an existing watch terminal when available before starting a new watcher.
+- Prefer watch mode where scripts support it.
 
 If unrelated pre-existing failures appear, explicitly report them as pre-existing and keep scope focused on swap changes.
 
