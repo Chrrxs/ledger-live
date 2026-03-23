@@ -519,15 +519,12 @@ export type FetchParams = {
   hintGlobalLimit?: number;
   minTimestamp: number;
   order: "asc" | "desc";
-  /** Include transactions with internal_transactions (for Alpaca API use) */
-  includeInternalTxs?: boolean;
 };
 
 export const defaultFetchParams: FetchParams = {
   limitPerCall: 100,
   minTimestamp: 0,
   order: "desc",
-  includeInternalTxs: false,
 } as const;
 
 export async function fetchTronAccountTxs(
@@ -550,17 +547,7 @@ export async function fetchTronAccountTxs(
     )
   )
     .filter(isTransactionTronAPI)
-    .filter(tx => {
-      const hasInternalTxs =
-        tx.txID && tx.internal_transactions && tx.internal_transactions.length > 0;
-      const isDuplicated = tx.tx_id;
-
-      if (hasInternalTxs && !params.includeInternalTxs) {
-        log("tron-error", `unsupported transaction ${tx.txID}`);
-      }
-
-      return !isDuplicated && (params.includeInternalTxs || !hasInternalTxs);
-    })
+    .filter(tx => !tx.tx_id)
     .map(tx => formatTrongridTxResponse(tx));
 
   // we need to fetch and filter trc20 transactions from another endpoint

@@ -32,7 +32,6 @@ describe("listOperations", () => {
     minTimestamp: mockBlockTimestamp,
     hintGlobalLimit: 1000,
     order: "desc",
-    includeInternalTxs: false,
   };
 
   it("should fetch transactions and return operations", async () => {
@@ -92,19 +91,6 @@ describe("listOperations", () => {
 
     await expect(listOperations(mockAddress, defaultOptions)).rejects.toThrow(
       new Error(exampleError.message),
-    );
-  });
-
-  it("should forward includeInternalTxs option to fetchTronAccountTxs", async () => {
-    (fetchTronAccountTxs as jest.Mock).mockResolvedValue([]);
-
-    await listOperations(mockAddress, { ...defaultOptions, includeInternalTxs: true });
-
-    expect(fetchTronAccountTxs).toHaveBeenCalledWith(
-      mockAddress,
-      expect.any(Function),
-      {},
-      expect.objectContaining({ includeInternalTxs: true }),
     );
   });
 
