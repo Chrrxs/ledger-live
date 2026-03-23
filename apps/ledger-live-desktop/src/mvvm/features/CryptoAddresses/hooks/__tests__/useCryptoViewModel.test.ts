@@ -173,4 +173,30 @@ describe("useCryptoViewModel", () => {
     expect(result.current.searchValue).toBe("eth");
     expect(mockUseCryptoAccountRows).toHaveBeenLastCalledWith("eth");
   });
+
+  it("should expose empty table message for no search query", () => {
+    const { result } = renderHook(() => useCryptoViewModel());
+
+    expect(result.current.emptyTableMessage).toBe("No crypto address yet");
+  });
+
+  it("should expose empty search table message when search is non-empty", () => {
+    const { result } = renderHook(() => useCryptoViewModel());
+
+    act(() => {
+      result.current.setSearchValue("btc");
+    });
+
+    expect(result.current.emptyTableMessage).toBe("No accounts match your search");
+  });
+
+  it("should treat whitespace-only search as empty for empty table message", () => {
+    const { result } = renderHook(() => useCryptoViewModel());
+
+    act(() => {
+      result.current.setSearchValue("   ");
+    });
+
+    expect(result.current.emptyTableMessage).toBe("No crypto address yet");
+  });
 });

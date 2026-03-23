@@ -18,6 +18,7 @@ export function CryptoAddressesView({ viewModel }: { readonly viewModel: CryptoV
   const {
     searchValue,
     setSearchValue,
+    emptyTableMessage,
     onAddAddressClick,
     onAccountClick,
     rows,
@@ -53,13 +54,7 @@ export function CryptoAddressesView({ viewModel }: { readonly viewModel: CryptoV
           </TableActionBarTrailing>
         </TableActionBar>
         {rows.length === 0 ? (
-          <CryptoTableEmptyState
-            message={
-              searchValue.trim() == ""
-                ? t("crypto.table.emptyState")
-                : t("crypto.table.emptySearchState")
-            }
-          />
+          <CryptoTableEmptyState message={emptyTableMessage} />
         ) : (
           <CryptoTable
             rows={rows}

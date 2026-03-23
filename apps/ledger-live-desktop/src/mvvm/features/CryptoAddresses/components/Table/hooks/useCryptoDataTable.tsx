@@ -14,7 +14,7 @@ import {
   AccountNameCell,
   AccountRowActionCell,
   AccountValueCell,
-} from "../CryptoTableCells";
+} from "../Cell";
 const SORT_HEADER_BUTTON_CLASS = "[&_svg]:!opacity-100";
 
 type UseCryptoDataTableParams = {

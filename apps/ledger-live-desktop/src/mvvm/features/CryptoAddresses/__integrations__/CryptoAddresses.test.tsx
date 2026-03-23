@@ -10,6 +10,7 @@ const mockedUseCryptoViewModel = jest.mocked(useCryptoViewModel);
 const defaultViewModel: CryptoViewModel = {
   searchValue: "",
   setSearchValue: jest.fn(),
+  emptyTableMessage: "",
   onAddAddressClick: jest.fn(),
   onAccountClick: jest.fn(),
   rows: [],

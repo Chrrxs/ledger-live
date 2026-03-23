@@ -1,4 +1,5 @@
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import type { Account, AccountLike } from "@ledgerhq/types-live";
 import { useWalletFeaturesConfig } from "@ledgerhq/live-common/featureFlags/index";
@@ -15,10 +16,19 @@ import { CRYPTO_TRACKING_PAGE_NAME } from "../constants";
 import { useCryptoAccountRows } from "../components/Table/hooks/useCryptoAccountRows";
 
 export default function useCryptoViewModel(): CryptoViewModel {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { shouldDisplayAssetSection } = useWalletFeaturesConfig("desktop");
   const [searchValue, setSearchValue] = useState("");
   const { rows, lookupParentAccount } = useCryptoAccountRows(searchValue);
+
+  const emptyTableMessage = useMemo(
+    () =>
+      searchValue.trim() === ""
+        ? t("crypto.table.emptyState")
+        : t("crypto.table.emptySearchState"),
+    [searchValue, t],
+  );
 
   const { openAssetFlow } = useOpenAssetFlow(
     { location: ModularDrawerLocation.ADD_ACCOUNT },
@@ -51,6 +61,7 @@ export default function useCryptoViewModel(): CryptoViewModel {
   return {
     searchValue,
     setSearchValue,
+    emptyTableMessage,
     onAddAddressClick,
     onAccountClick,
     rows,
