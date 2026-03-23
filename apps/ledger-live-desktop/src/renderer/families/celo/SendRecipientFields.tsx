@@ -83,5 +83,5 @@ const Root: NonNullable<CeloFamily["sendRecipientFields"]>["component"] = ({
 
 export default {
   component: Root,
-  fields: ["feeCurrency"],
+  fields: ["feeCurrency", "feeCurrencyUnwrapped", "feeCurrencyAccountId"],
 };
