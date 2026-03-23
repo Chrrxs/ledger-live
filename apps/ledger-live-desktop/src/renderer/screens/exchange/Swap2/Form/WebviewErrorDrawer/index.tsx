@@ -82,14 +82,15 @@ export default function WebviewErrorDrawer(error?: WebviewErrorDrawerProps) {
   const swapCode = getString(get(error, "cause.swapCode"));
   const correlationId = getString(get(error, "cause.correlationId"));
   const errorMessage = getString(get(error, "cause.message"));
-  const messageKey = getString(get(error, "cause.messageKey"));
+  const messageKey = getString(
+    get(error, "cause.response.data.error.messageKey") ?? get(error, "cause.messageKey"),
+  );
 
   const content = (messageKey && MESSAGE_KEY_CONFIG[messageKey]) || DEFAULT_CONTENT;
   const descriptionParams = content.getDescriptionParams?.();
   const description = descriptionParams
     ? t(content.descriptionKey, descriptionParams)
     : content.descriptionKey;
-  const errorCodeSection = getErrorCodeSection(swapCode, messageKey, correlationId, errorMessage);
 
   return (
     <ContentBox>
@@ -110,22 +111,49 @@ export default function WebviewErrorDrawer(error?: WebviewErrorDrawerProps) {
         </ErrorTitle>
         <ErrorDescription>
           {descriptionParams ? description : <Trans i18nKey={description} />}
-          <div>{errorCodeSection} </div>
+          <ErrorCodeSection
+            messageKey={messageKey}
+            swapCode={swapCode}
+            correlationId={correlationId}
+            errorMessage={errorMessage}
+          />
         </ErrorDescription>
       </Box>
     </ContentBox>
   );
 }
 
-function generateRandomString(numberOfChars: number = 4) {
-  return times(numberOfChars, () => random(35).toString(36))
-    .join("")
-    .toUpperCase();
+function ErrorCodeSection({
+  messageKey,
+  swapCode,
+  correlationId,
+  errorMessage,
+}: {
+  messageKey: string | undefined;
+  swapCode: string | undefined;
+  correlationId: string | undefined;
+  errorMessage: string | undefined | undefined;
+}) {
+  if (messageKey) return null;
+
+  return (
+    <>
+      {swapCode && <SwapCodeBlock swapCode={swapCode} />}
+      {correlationId && (
+        <Trans mr={2} i18nKey="swap2.webviewErrorDrawer.correlationId" values={{ correlationId }} />
+      )}
+      {errorMessage && (
+        <Trans
+          mr={2}
+          i18nKey="swap2.webviewErrorDrawer.message"
+          values={{ message: errorMessage }}
+        />
+      )}
+    </>
+  );
 }
 
-function getSwapCodeBlock(swapCode: string | undefined) {
-  if (!swapCode) return null;
-
+function SwapCodeBlock({ swapCode }: { swapCode: string }) {
   if (swapCode === "swap010") {
     return <Trans i18nKey="errors.PayinExtraIdError.message" />;
   }
@@ -133,32 +161,12 @@ function getSwapCodeBlock(swapCode: string | undefined) {
   return <Trans mr={2} i18nKey="swap2.webviewErrorDrawer.code" values={{ errorCode: swapCode }} />;
 }
 
-function getErrorCodeSection(
-  swapCode: string | undefined,
-  messageKey: string | undefined,
-  correlationId: string | undefined,
-  errorMessage: string | undefined,
-) {
-  if (messageKey) return null;
-
-  const swapCodeBlock = getSwapCodeBlock(swapCode);
-
-  const correlationIdBlock = correlationId && (
-    <Trans mr={2} i18nKey="swap2.webviewErrorDrawer.correlationId" values={{ correlationId }} />
-  );
-  const errorMessageBlock = errorMessage && (
-    <Trans mr={2} i18nKey="swap2.webviewErrorDrawer.message" values={{ message: errorMessage }} />
-  );
-
-  return (
-    <>
-      {swapCodeBlock}
-      {correlationIdBlock}
-      {errorMessageBlock}
-    </>
-  );
-}
-
 function getString(value: unknown): string | undefined {
   return typeof value === "string" ? value : undefined;
+}
+
+function generateRandomString(numberOfChars: number = 4) {
+  return times(numberOfChars, () => random(35).toString(36))
+    .join("")
+    .toUpperCase();
 }
