@@ -81,7 +81,7 @@ export const getTransactionStatus: AccountBridge<
           )
         : tokenAccount.spendableBalance;
     } else {
-      amount = totalSpendableBalance.minus(estimatedFees);
+      amount = sameTokenAsFee ? totalSpendableBalance.minus(estimatedFees) : totalSpendableBalance;
     }
   } else {
     amount = new BigNumber(transaction.amount);
@@ -130,10 +130,17 @@ export const getTransactionStatus: AccountBridge<
     }
 
     // When fees are paid in a different currency, verify fee token balance is sufficient
-    if (!errors.fees && !sameTokenAsFee && feeTokenAccount) {
-      const feeTokenBalance = feeTokenAccount.spendableBalance;
-      if (feesForTotalSpent.gt(feeTokenBalance)) {
-        errors.fees = new NotEnoughBalance();
+    if (!errors.fees && !sameTokenAsFee) {
+      if (feeTokenAccount) {
+        const feeTokenBalance = feeTokenAccount.spendableBalance;
+        if (feesForTotalSpent.gt(feeTokenBalance)) {
+          errors.fees = new NotEnoughBalance();
+        }
+      } else if (isTokenTransaction) {
+        // Fees paid in native CELO — check main account spendable balance
+        if (estimatedFees.gt(totalSpendableBalance)) {
+          errors.fees = new NotEnoughBalance();
+        }
       }
     }
 
