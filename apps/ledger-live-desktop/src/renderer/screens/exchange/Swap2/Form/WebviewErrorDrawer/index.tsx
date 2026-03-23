@@ -91,6 +91,8 @@ export default function WebviewErrorDrawer(error?: WebviewErrorDrawerProps) {
   const description = descriptionParams
     ? t(content.descriptionKey, descriptionParams)
     : content.descriptionKey;
+  const errorMessageDetail =
+    swapCode === "swap010" ? <Trans i18nKey="errors.PayinExtraIdError.message" /> : errorMessage;
 
   return (
     <ContentBox>
@@ -111,54 +113,44 @@ export default function WebviewErrorDrawer(error?: WebviewErrorDrawerProps) {
         </ErrorTitle>
         <ErrorDescription>
           {descriptionParams ? description : <Trans i18nKey={description} />}
-          <ErrorCodeSection
-            messageKey={messageKey}
-            swapCode={swapCode}
-            correlationId={correlationId}
-            errorMessage={errorMessage}
-          />
+          <div className="flex flex-col rounded-md bg-surface gap-8 p-8 mt-20">
+            <ErrorBlock dictionaryKey="swap2.webviewErrorDrawer.code" value={swapCode} />
+            {!messageKey && errorMessageDetail && (
+              <ErrorBlock
+                dictionaryKey="swap2.webviewErrorDrawer.details"
+                value={errorMessageDetail}
+              />
+            )}
+            <ErrorBlock
+              dictionaryKey="swap2.webviewErrorDrawer.correlationId"
+              value={correlationId}
+            />
+          </div>
         </ErrorDescription>
       </Box>
     </ContentBox>
   );
 }
 
-function ErrorCodeSection({
-  messageKey,
-  swapCode,
-  correlationId,
-  errorMessage,
+function ErrorBlock({
+  dictionaryKey,
+  value,
 }: {
-  messageKey: string | undefined;
-  swapCode: string | undefined;
-  correlationId: string | undefined;
-  errorMessage: string | undefined | undefined;
+  dictionaryKey: string;
+  value: string | undefined;
 }) {
-  if (messageKey) return null;
-
-  return (
-    <>
-      {swapCode && <SwapCodeBlock swapCode={swapCode} />}
-      {correlationId && (
-        <Trans mr={2} i18nKey="swap2.webviewErrorDrawer.correlationId" values={{ correlationId }} />
-      )}
-      {errorMessage && (
-        <Trans
-          mr={2}
-          i18nKey="swap2.webviewErrorDrawer.message"
-          values={{ message: errorMessage }}
-        />
-      )}
-    </>
-  );
-}
-
-function SwapCodeBlock({ swapCode }: { swapCode: string }) {
-  if (swapCode === "swap010") {
-    return <Trans i18nKey="errors.PayinExtraIdError.message" />;
+  if (!value) {
+    return null;
   }
 
-  return <Trans mr={2} i18nKey="swap2.webviewErrorDrawer.code" values={{ errorCode: swapCode }} />;
+  return (
+    <div className="flex flex-row justify-between">
+      <span className="text-sm text-muted flex-1 text-left">
+        <Trans i18nKey={dictionaryKey} />
+      </span>
+      <span className="text-sm text-base flex-1 text-right">{value}</span>
+    </div>
+  );
 }
 
 function getString(value: unknown): string | undefined {
