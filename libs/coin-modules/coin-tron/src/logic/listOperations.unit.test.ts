@@ -5,8 +5,8 @@ import { fromTrongridTxInfoToOperation } from "../network/trongrid/trongrid-adap
 import { TrongridTxInfo } from "../types";
 import { defaultOptions, listOperations } from "./listOperations";
 
-// Mock the fetchTronAccountTxs and fromTrongridTxInfoToOperation functions
 jest.mock("../network", () => ({
+  ...jest.requireActual("../network"),
   fetchTronAccountTxs: jest.fn(),
   getBlock: jest.fn(),
 }));
