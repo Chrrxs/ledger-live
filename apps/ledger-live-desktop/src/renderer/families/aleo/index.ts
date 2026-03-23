@@ -4,8 +4,6 @@ import accountHeaderManageActions from "./AccountHeaderManageActions";
 import SendStepRecipient from "./SendStepRecipient";
 import SendStepAmount from "./SendStepAmount";
 import operationDetails from "./operationDetails";
-import StepSummaryAmountRow from "./StepSummaryAmountRow";
-import StepSummaryNetworkFeesRow from "./StepSummaryNetworkFeesRow";
 import StepSummaryPostAlert from "./StepSummaryPostAlert";
 import type { AleoFamily } from "./types";
 
@@ -16,8 +14,6 @@ const family: AleoFamily = {
   accountHeaderManageActions,
   operationDetails,
   SendStepAmount,
-  StepSummaryAmountRow,
-  StepSummaryNetworkFeesRow,
   StepSummaryPostAlert,
 };
 
