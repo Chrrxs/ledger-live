@@ -843,6 +843,85 @@ describe("genericGetAccountShape", () => {
       });
     }
 
+    test("adds delegated native from additional native stake rows", async () => {
+      getSyncHashMock.mockReturnValue("sync-hash");
+      extractBalanceMock.mockReturnValue({ value: 100n, locked: 0n });
+      getBalanceMock.mockResolvedValue([
+        { asset: { type: "native" }, value: 100n },
+        {
+          asset: { type: "native" },
+          value: 50n,
+          stake: {
+            uid: "s1",
+            address: "0xabc",
+            state: "active",
+            asset: { type: "native" },
+            amount: 50n,
+          },
+        },
+      ]);
+      listOperationsMock.mockResolvedValue({ items: [], next: undefined });
+      mockNoSubAccounts();
+      mockNoInferSubOps();
+      lastBlockMock.mockResolvedValue({ height: 1 });
+      mergeOpsMock.mockImplementation((_old: unknown[], newOps: unknown[]) => newOps);
+      cleanedOperationMock.mockImplementation((op: unknown) => op);
+      chainSpecificGetAccountShapeMock.mockImplementation(() => {});
+
+      const getShape = genericGetAccountShape("mainnet", "celo");
+      const result = await getShape(
+        {
+          address: "0xtest",
+          initialAccount: undefined,
+          currency: { id: "celo", name: "Celo", family: "evm" },
+          derivationMode: "",
+        } as any,
+        { paginationConfig: {} as any },
+      );
+
+      expect(result.balance).toEqual(new BigNumber(150));
+      expect(result.spendableBalance).toEqual(new BigNumber(100));
+    });
+
+    test("does not double count when stake metadata is on primary native row", async () => {
+      getSyncHashMock.mockReturnValue("sync-hash");
+      extractBalanceMock.mockReturnValue({ value: 100n, locked: 0n });
+      getBalanceMock.mockResolvedValue([
+        {
+          asset: { type: "native" },
+          value: 100n,
+          stake: {
+            uid: "s1",
+            address: "tz1abc",
+            state: "active",
+            asset: { type: "native" },
+            amount: 100n,
+          },
+        },
+      ]);
+      listOperationsMock.mockResolvedValue({ items: [], next: undefined });
+      mockNoSubAccounts();
+      mockNoInferSubOps();
+      lastBlockMock.mockResolvedValue({ height: 1 });
+      mergeOpsMock.mockImplementation((_old: unknown[], newOps: unknown[]) => newOps);
+      cleanedOperationMock.mockImplementation((op: unknown) => op);
+      chainSpecificGetAccountShapeMock.mockImplementation(() => {});
+
+      const getShape = genericGetAccountShape("mainnet", "tezos");
+      const result = await getShape(
+        {
+          address: "tz1test",
+          initialAccount: undefined,
+          currency: { id: "tezos", name: "Tezos", family: "tezos" },
+          derivationMode: "",
+        } as any,
+        { paginationConfig: {} as any },
+      );
+
+      expect(result.balance).toEqual(new BigNumber(100));
+      expect(result.spendableBalance).toEqual(new BigNumber(100));
+    });
+
     test("Case 1: simple native transfer between EOAs", async () => {
       setupSpecTest();
       const alpacaAddress1 = toCoreOp({

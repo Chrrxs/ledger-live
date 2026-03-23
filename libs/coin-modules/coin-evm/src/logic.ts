@@ -178,3 +178,5 @@ export const createSwapHistoryMap = (
 
   return swapHistoryMap;
 };
+
+export { STAKING_CONTRACTS } from "./staking/contracts";

@@ -300,9 +300,19 @@ export function genericGetAccountShape(network: string, kind: string): GetAccoun
     const nativeAsset = extractBalance(balanceRes, "native");
 
     const allTokenAssetsBalances = balanceRes.filter(b => b.asset.type !== "native");
-    const nativeBalance = BigInt(nativeAsset?.value ?? "0");
+    const walletNativeBalance = BigInt(nativeAsset?.value ?? "0");
 
-    const spendableBalance = BigInt(nativeBalance - BigInt(nativeAsset?.locked ?? "0"));
+    // Some adapters (e.g. EVM) append native stake balances as additional native rows.
+    // The first native row remains the liquid wallet balance used for spendable amount.
+    const delegatedStakingNative = balanceRes
+      .filter(b => b.asset.type === "native")
+      .slice(1)
+      .filter(b => b.stake !== undefined)
+      .reduce((sum, b) => sum + b.value, 0n);
+
+    const nativeBalance = walletNativeBalance + delegatedStakingNative;
+
+    const spendableBalance = BigInt(walletNativeBalance - BigInt(nativeAsset?.locked ?? "0"));
 
     // Normalize pre-alpaca operations to the new accountId to keep UI rendering consistent
     const oldOps = ((initialAccount?.operations || []) as OperationCommon[]).map(op =>
