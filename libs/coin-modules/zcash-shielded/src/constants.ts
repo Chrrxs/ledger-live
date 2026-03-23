@@ -1,5 +1,5 @@
 import { BigNumber } from "bignumber.js";
-import { ZcashPrivateInfo } from "./types";
+import type { ZcashPrivateInfo } from "./types";
 
 export const ZCASH_LOG_TYPE = "zcash-shielded";
 export const ZCASH_JSON_RPC_SERVER_TESTNET =
