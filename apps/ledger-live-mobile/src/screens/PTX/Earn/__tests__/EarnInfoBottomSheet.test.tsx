@@ -1,4 +1,5 @@
 import React from "react";
+import { Linking } from "react-native";
 import { render, screen } from "@tests/test-renderer";
 import { EarnInfoBottomSheet } from "../EarnInfoBottomSheet";
 import { State } from "~/reducers/types";
@@ -50,6 +51,10 @@ const renderEarnInfoBottomSheet = (infoBottomSheet: State["earn"]["infoBottomShe
   });
 
 describe("EarnInfoBottomSheet", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
   it("renders without crashing when info bottom sheet state is empty", () => {
     const { getByTestId } = renderEarnInfoBottomSheet(undefined);
 
@@ -90,5 +95,41 @@ describe("EarnInfoBottomSheet", () => {
     await user.press(screen.getByTestId("close-bottom-sheet"));
 
     expect(store.getState().earn.infoBottomSheet).toBeUndefined();
+  });
+
+  it("renders inline link and opens URL when linkText and linkHref are set", async () => {
+    const { user } = renderEarnInfoBottomSheet({
+      title: "Title",
+      message: "For more information,",
+      linkText: "Learn more",
+      linkHref: "https://example.com",
+    });
+
+    expect(screen.getByText("Learn more")).toBeTruthy();
+
+    await user.press(screen.getByText("Learn more"));
+
+    expect(Linking.openURL).toHaveBeenCalledTimes(1);
+    expect(Linking.openURL).toHaveBeenCalledWith("https://example.com");
+  });
+
+  it("does not render inline link when only linkText is set", () => {
+    renderEarnInfoBottomSheet({
+      title: "Title",
+      message: "Message",
+      linkText: "No href",
+    });
+
+    expect(screen.queryByText("No href")).toBeNull();
+  });
+
+  it("does not render inline link when only linkHref is set", () => {
+    renderEarnInfoBottomSheet({
+      title: "Title",
+      message: "Message",
+      linkHref: "https://example.com",
+    });
+
+    expect(Linking.openURL).not.toHaveBeenCalled();
   });
 });

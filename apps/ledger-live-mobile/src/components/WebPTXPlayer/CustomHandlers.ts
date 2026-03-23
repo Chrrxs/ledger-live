@@ -40,6 +40,7 @@ import { useLocalLiveAppContext } from "@ledgerhq/live-common/wallet-api/LocalLi
 import { usesEncodedAccountIdFormat } from "@ledgerhq/live-common/wallet-api/utils/deriveAccountIdForManifest";
 import { updateAccountWithUpdater } from "~/actions/accounts";
 import { makeSetEarnInfoBottomSheetAction } from "~/actions/earn";
+import { validateUrl } from "~/navigation/deeplinks/validation";
 import type { Dispatch } from "redux";
 import { useDispatch } from "~/context/hooks";
 import { ExchangeSwap } from "@ledgerhq/live-common/exchange/swap/types";
@@ -499,13 +500,20 @@ export function usePTXCustomHandlers(manifest: WebviewProps["manifest"], account
 }
 
 export function createOpenInfoBottomSheetHandler(dispatch: Dispatch) {
-  return async (request: { params?: { title: unknown; message: unknown } }) => {
+  return async (request: {
+    params?: {
+      title: unknown;
+      message: unknown;
+      linkText?: unknown;
+      linkHref?: unknown;
+    };
+  }) => {
     const { params } = request;
     if (!params) {
       throw new Error("Missing params for custom.bottomSheet.info");
     }
 
-    const { title, message } = params;
+    const { title, message, linkText, linkHref } = params;
 
     if (
       typeof title !== "string" ||
@@ -518,10 +526,33 @@ export function createOpenInfoBottomSheetHandler(dispatch: Dispatch) {
       );
     }
 
+    if (linkText != null && typeof linkText !== "string") {
+      throw new Error(
+        "Invalid params for custom.bottomSheet.info: 'linkText' must be a string when provided.",
+      );
+    }
+    if (linkHref != null && typeof linkHref !== "string") {
+      throw new Error(
+        "Invalid params for custom.bottomSheet.info: 'linkHref' must be a string when provided.",
+      );
+    }
+
+    let validatedLinkHref: string | undefined;
+    if (linkHref != null) {
+      validatedLinkHref = validateUrl(linkHref);
+      if (validatedLinkHref === "") {
+        throw new Error(
+          "Invalid params for custom.bottomSheet.info: 'linkHref' is not an allowed URL.",
+        );
+      }
+    }
+
     dispatch(
       makeSetEarnInfoBottomSheetAction({
         title,
         message,
+        linkText: linkText != null ? linkText : undefined,
+        linkHref: validatedLinkHref,
       }),
     );
   };

@@ -79,7 +79,7 @@ function sanitizeString(input: string, maxLength: number): string {
 /**
  * Validates and sanitizes a URL to ensure it points to a trusted domain
  */
-function validateUrl(urlString: string): string {
+export function validateUrl(urlString: string): string {
   if (!urlString || typeof urlString !== "string") {
     return "";
   }
